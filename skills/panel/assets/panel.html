@@ -513,8 +513,8 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.3.6';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
-const S = { version: null, opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
+const VERSION = '2.4.0';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const S = { equipos: null, version: null, opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
 const limpiaUser = s => (s || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?\s]/)[0];
@@ -649,7 +649,7 @@ function otroClic(btn, st, data, deliver) {
 const falloEnvio = e => { console.warn('Envío al chat', e); return sinClic(e) ? 'No se ha podido enviar al chat. Pulsa el botón otra vez.' : e && e.code ? motivo(e) : 'No se ha podido enviar al chat. Abre el panel en la app de escritorio de Claude, junto a un chat, y prueba otra vez.'; };
 async function pedir(btn, st, datos) {
   if (!S.room) { st.textContent = 'Abre este panel en la app de escritorio de Claude, junto a un chat, para que Claude pueda encargarse.'; return false; }
-  const eid = nuevoId(), data = { origen: 'panel-valkiria', encargo_id: eid, ...datos, ficha: S.ficha, estilo: estiloEncargo() };
+  const eid = nuevoId(), data = { origen: 'panel-valkiria', encargo_id: eid, dispositivo: DISP, panel_version: VERSION, ...datos, ficha: S.ficha, estilo: estiloEncargo() };
   if ('musica' in datos) data.estilo.musica_auto = !!datos.musica;   // la casilla «Añadir música de fondo» de ese vídeo manda
   const p = envia(data, 'send');   // lo primero, antes de cualquier espera
   const apunta = () => { if (S.db && datos.accion !== 'abrir-video') S.db.doc('encargos/' + eid).set({ titulo: String(datos.label || '').replace(/^Panel Valkiria:\s*/, ''), accion: datos.accion || '', estado: 'enviado', nota: '', creado: new Date().toISOString(), guion_id: datos.guion_id || null }).catch(() => {}); };
@@ -1499,34 +1499,42 @@ dosClics($('#c_borrar'), 'Borrar análisis de competencia', async () => {
   S.virales = []; S.cuentas = []; S.informe = {}; pintaTabla(); pintaCuentas(); pintaInforme();
   $('#c_borrarSt').textContent = 'Análisis borrado. Tus guiones guardados siguen en «Mis guiones».';
 });
-$('#verTxt').textContent = 'Versión instalada: ' + VERSION + '.';
 // Buscar no instala nada: Claude mira qué versión hay y la apunta en el panel. Instalar es otro botón, que el alumno pulsa si quiere.
 const mayor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+// Valkiria son dos piezas con un solo número: el panel (está en la cuenta de Claude y es el mismo en todos los ordenadores) y
+// el plugin (se instala en cada ordenador). «Versión instalada» es la MÁS ANTIGUA de las dos en ESTE ordenador, para que un
+// ordenador no se quede atrás sin que se note cuando el panel se ha actualizado desde otro.
+const DISP = (() => { let d = ls.get('dispositivo', null); if (!d) { d = 'e' + Math.random().toString(36).slice(2, 10); ls.set('dispositivo', d); } return d; })();
+const pluginAqui = () => ((S.equipos || {})[DISP] || {}).plugin || null;
 function pintaVersion() {
-  // El plugin (lo que hace Claude) y el panel son una sola cosa con un solo número: si uno de los dos se ha quedado atrás, también hay que instalar
-  const v = S.version || {}, st = $('#verSt'), inst = $('#verInst');
-  const nueva = v.disponible && mayor(v.disponible, VERSION), descuadre = !nueva && v.disponible && v.plugin && v.plugin !== VERSION, hay = nueva || descuadre;
-  const meta = nueva ? v.disponible : (v.plugin && mayor(v.plugin, VERSION) ? v.plugin : VERSION);
-  inst.hidden = !hay; if (hay) inst.textContent = 'Instalar la versión ' + meta;
+  const v = S.version || {}, st = $('#verSt'), inst = $('#verInst'), aqui = pluginAqui();
+  const instalada = aqui && mayor(VERSION, aqui) ? aqui : VERSION;                       // la más antigua de las dos
+  const meta = [v.disponible, aqui, VERSION].filter(Boolean).reduce((m, x) => mayor(x, m) ? x : m, VERSION);   // la más nueva que se conoce
+  const hay = mayor(meta, instalada) || (aqui && aqui !== VERSION);
+  $('#verTxt').textContent = 'Versión instalada: ' + instalada + '.';
+  inst.hidden = !hay; if (hay) inst.textContent = 'Instalar la versión ' + meta; inst.dataset.v = meta;
   if (st.dataset.fijo === '1') return;
   const hora = v.comprobado ? new Date(v.comprobado).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-  st.textContent = nueva ? 'Hay una versión nueva disponible: ' + v.disponible + '.' : descuadre ? 'Una parte de Valkiria se ha quedado en otra versión. Pulsa el botón para dejarlo todo en la ' + meta + '.' : v.disponible ? 'Tienes la última versión' + (hora ? ' (comprobado el ' + hora + ')' : '') + '.' : '';
+  st.textContent = hay ? (v.disponible && mayor(v.disponible, VERSION) ? 'Hay una versión nueva disponible: ' + meta + '.' : 'Este ordenador se ha quedado en una versión anterior. Pulsa el botón para dejarlo todo en la ' + meta + '.')
+    : !aqui ? 'Pulsa «Buscar actualización» para comprobar la versión en este ordenador.'
+    : 'Tienes la última versión' + (hora ? ' (comprobado el ' + hora + ')' : '') + '.';
 }
+const PASOS_VERSION = `Para saber la versión: 1) ejecuta «claude plugin marketplace update valkiria»; 2) lee el campo version del archivo .claude-plugin/plugin.json de la carpeta del catálogo (la que da «claude plugin marketplace list --json» en installLocation; normalmente ~/.claude/plugins/marketplaces/valkiria). No la busques en internet ni en raw.githubusercontent.com: ahí tarda minutos en actualizarse; 3) mira la versión del plugin instalada en ESTE ordenador con «claude plugin list» (valkiria@valkiria). Apunta el resultado en mi panel: en el documento «version» de la colección «panel», disponible y comprobado (fecha y hora ISO); y en el documento «equipos» de la colección «panel», con update, el campo «${DISP}» con {plugin: <versión instalada en este ordenador>, comprobado: <fecha ISO>}. Marca este encargo como listo al acabar.`;
 $('#verBtn').addEventListener('click', async () => {
   const st = $('#verSt'), b = $('#verBtn'); st.dataset.fijo = '1';
   if (!S.room) { st.textContent = 'Abre el panel en la app de escritorio de Claude, junto a un chat, para buscar actualizaciones.'; return; }
-  const ok = await pedir(b, st, { label: 'Panel Valkiria: buscar actualización', accion: 'buscar-actualizacion', skill: 'panel', version: VERSION, peticion: `Mira si hay una versión de Valkiria más nueva que la que tengo instalada (${VERSION}). Hazlo exactamente así: 1) ejecuta «claude plugin marketplace update valkiria»; 2) lee el campo version del archivo .claude-plugin/plugin.json dentro de la carpeta del catálogo (la que da «claude plugin marketplace list --json» en installLocation; normalmente ~/.claude/plugins/marketplaces/valkiria). No la busques en internet ni en raw.githubusercontent.com: ahí tarda minutos en actualizarse y da versiones viejas; 3) escribe en mi panel el documento «version» de la colección «panel» con disponible (esa versión), plugin (la que dice «claude plugin list» para valkiria@valkiria) y comprobado (fecha y hora ISO de ahora); 4) marca este encargo como listo. NO instales ni publiques nada y no me preguntes si quiero instalarla: para eso está el botón del panel.` });
+  const ok = await pedir(b, st, { label: 'Panel Valkiria: buscar actualización', accion: 'buscar-actualizacion', skill: 'panel', version: VERSION, peticion: `Mira si hay una versión de Valkiria más nueva que la de mi panel (${VERSION}) y qué versión tiene este ordenador. ${PASOS_VERSION} NO instales ni publiques nada y no me preguntes si quiero instalarla: para eso está el botón del panel.` });
   if (ok) st.textContent = 'Buscando… Claude lo está mirando en el chat y el resultado aparecerá aquí.';
 });
 $('#verInst').addEventListener('click', async () => {
-  const st = $('#verSt'), b = $('#verInst'), v = b.textContent.replace('Instalar la versión ', ''); st.dataset.fijo = '1';
-  const ok = await pedir(b, st, { label: 'Panel Valkiria: instalar actualización', accion: 'actualizar-panel', skill: 'panel', version: VERSION, instalar: v, confirmado: true, peticion: `Deja Valkiria entera en la versión ${v}: el plugin y mi panel, los dos a la vez y en el mismo número, conservando mis datos. Mi panel está en la ${VERSION}. Ya lo he confirmado en el panel: no me preguntes.` });
-  if (ok) st.textContent = 'Instalando la versión ' + v + '… Cuando Claude termine, recarga el panel.';
+  const st = $('#verSt'), b = $('#verInst'), v = b.dataset.v; st.dataset.fijo = '1';
+  const ok = await pedir(b, st, { label: 'Panel Valkiria: instalar actualización', accion: 'actualizar-panel', skill: 'panel', version: VERSION, instalar: v, confirmado: true, peticion: `Deja Valkiria entera en la versión más nueva (la ${v} o posterior), las dos piezas a la vez: 1) actualiza el plugin de ESTE ordenador («claude plugin marketplace update valkiria» y «claude plugin update valkiria@valkiria»); 2) si el panel publicado (está en la ${VERSION}) es más antiguo que esa versión, publica el panel nuevo sobre este mismo panel, conservando mis datos; si ya está en ella, no lo toques. No termines hasta que el plugin de este ordenador y el panel estén en el mismo número. Ya lo he confirmado en el panel: no me preguntes. Al acabar: ${PASOS_VERSION}` });
+  if (ok) st.textContent = 'Instalando la versión ' + v + '… Cuando Claude termine, recarga el panel y reinicia Claude.';
 });
 
 /* ---------- arranque ---------- */
 S.ficha = ls.get('ficha', {}); S.opc = ls.get('opc', {}) || {}; S.chat = ls.get('chat', []); S.estilo = ls.get('estilo', {}); S.guiones = ls.get('guiones', []); 
-ir(); pintaFicha(); pintaEstilo(); pintaTablero(); pintaVideos(); pintaCuentas(); pintaTabla(); pintaInforme(); pintaChat(); pintaEstado();
+ir(); pintaFicha(); pintaEstilo(); pintaTablero(); pintaVideos(); pintaCuentas(); pintaTabla(); pintaInforme(); pintaChat(); pintaEstado(); pintaVersion();
 fetch('musica/catalogo.json').then(r => r.ok ? r.json() : null).then(c => {
   if (!c || !Array.isArray(c.pistas) || !c.pistas.length || !Array.isArray(c.categorias)) return;
   S.lib = c; MUSICAS = c.categorias.filter(k => c.pistas.some(p => p.categoria === k.id)).map(k => [k.id, k.nombre, k.descripcion]);
@@ -1545,6 +1553,7 @@ if (C && C.use) {
     db.doc('panel/chat').get().then(d => { const m = d && d.exists && (d.data() || {}).mensajes; if (Array.isArray(m) && m.length && !S.chat.length) { S.chat = m; pintaChat(); } }).catch(() => {});
     db.doc('panel/ficha').onSnapshot(s => { if (s.exists) { S.ficha = s.data() || {}; ls.set('ficha', S.ficha); pintaFicha(); } }, () => {});
     db.collection('guiones').onSnapshot(q => { S.guiones = q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.creado).localeCompare(String(a.creado))); pintaTablero(); }, () => {});
+    db.doc('panel/equipos').onSnapshot(d => { S.equipos = d.exists ? (d.data() || {}) : {}; pintaVersion(); }, () => {});
     db.doc('panel/version').onSnapshot(d => { S.version = d.exists ? (d.data() || {}) : null; $('#verSt').dataset.fijo = ''; pintaVersion(); pintaActividad(); }, () => {});
     db.doc('panel/estilo').onSnapshot(s => { if (s.exists) { S.estilo = s.data() || {}; ls.set('estilo', S.estilo); pintaEstilo(); pintaTablero(); } }, () => {});
     db.collection('encargos').onSnapshot(q => { S.encargos = q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.creado).localeCompare(String(a.creado))); pintaActividad(); }, () => {});

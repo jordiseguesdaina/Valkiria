@@ -75,6 +75,7 @@ Si el alumno se va a temas que no tienen que ver con su marca personal, sus rede
 
 ## Que el alumno vea cómo va cada encargo
 Los encargos del panel traen `encargo_id`. El panel enseña en su inicio «Lo que está haciendo Claude» leyendo el documento `encargos/<encargo_id>` de su base de datos (herramienta ArtifactData, con la dirección de su panel). Mantenlo al día con `update`, leyendo antes su `version`:
+- **Si el encargo trae `dispositivo`**, apunta también la versión del plugin de este ordenador en el documento `equipos` del panel, como explica la skill `panel` («Versiones: una sola, y la más antigua manda»). Así el panel sabe si este ordenador se ha quedado atrás.
 - **Al empezar**, antes de cualquier otra cosa: `{"estado": "en-marcha", "nota": "<qué estás haciendo, en una frase>", "actualizado": "<fecha ISO>"}`. Si el documento aún no existe (el panel lo crea justo después de enviar), créalo con `set` añadiendo `titulo` (el `label` sin «Panel Valkiria: ») y `creado`.
 - **En los trabajos largos** (un vídeo, una investigación), cambia la `nota` en cada fase: «Generando la voz», «Buscando imágenes», «Montando el vídeo».
 - **Solo si de verdad no puedes seguir sin el alumno** (tiene que iniciar sesión, falta un archivo o un conector; nunca para pedirle que elija o que dé su visto bueno): `nota` con lo que tiene que hacer, por ejemplo «Te espero en el chat: necesito que inicies sesión en Instagram».
