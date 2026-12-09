@@ -101,7 +101,7 @@ Mira el estilo:
 - si trae `musica_propia`, descárgala del panel y reconstrúyela con `del_panel.py` (lo explica la skill `panel`); esa es la música;
 - si no, y trae `musica_pista` (la canción concreta que eligió en la librería del panel: `id`, `nombre`, `categoria`), baja esa: `python3 <scripts>/musica.py <categoria> faceless/<nombre>/musica.mp3 --pista <id>`;
 - si no, y `musica_auto` es verdadero (o no hay estilo), baja una del estilo que eligió: `python3 <scripts>/musica.py <musica_estilo> faceless/<nombre>/musica.mp3`. Los estilos son `motivacional`, `epica`, `tranquila`, `alegre`, `energica`, `emotiva`, `corporativa`, `lofi`, `misterio`, `cinematografica` y `jazz` (por defecto `motivacional`). Con `--lista` ves lo que hay y con `--numero N` eliges una. Apunta en `recursos.md` lo que imprime;
-- si `musica_auto` es falso, no pongas música: la añade él al publicar.
+- si `musica_auto` es falso (marcó «No añadas música de fondo» en el panel), no pongas música: la añade él al publicar.
 
 El script busca primero en la librería de música del máster (canciones instrumentales de 3 minutos, las mismas que el alumno escucha en el panel; se bajan de Google Drive) y, si esa canción aún no tiene enlace o Drive no responde, usa una pista de Mixkit del mismo estilo y lo avisa: díselo al alumno si había elegido una canción concreta. Las de la librería son para los vídeos del alumno: no las repartas sueltas. Las de Mixkit son gratis para vídeos en redes, también comerciales, sin atribución. Aun así Instagram o TikTok pueden marcar cualquier música: si le pasa, que publique la versión sin música (quita `musica` del plan y vuelve a montar).
 

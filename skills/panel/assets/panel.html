@@ -345,7 +345,7 @@ a.mini:hover { border-color: var(--fg); color: var(--fg) }
       </div>
       <div class="panel stack">
         <div class="eyebrow">Música</div>
-        <label class="check"><input type="checkbox" id="e_musica" checked> Añadir música libre de derechos automáticamente</label>
+        <label class="check"><input type="checkbox" id="e_musica"> No añadas música de fondo</label>
         <div class="opc" id="e_mus"></div>
         <div class="stack" id="e_lib" hidden style="gap:8px">
           <p class="note" style="margin:0">Elige un estilo y, dentro, una canción concreta o «Cualquiera de este estilo».</p>
@@ -504,7 +504,7 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.1.5';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const VERSION = '2.1.6';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
 const S = { encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
@@ -1211,7 +1211,7 @@ function pintaEstilo() {
   for (const b of $('#e_fuentes').children) b.setAttribute('aria-selected', String(!e.letra_asset && b.dataset.f === (f || FUENTES[0])[0]));
   Object.assign($('#e_prev').style, { fontFamily: fam, fontWeight: peso });
   $('#e_ps').style.color = e.subtitulos || '#ffffff'; $('#e_pb').style.color = e.corporativo || e.subtitulos || '#ffffff'; $('#e_pb').style.fontWeight = 'inherit';
-  for (const d of $('#e_vozM').children) d.dataset.on = d.dataset.k === vozMaster(e).id ? '1' : ''; for (const d of $('#e_vel').children) d.dataset.on = Number(d.dataset.k) === velVoz() ? '1' : ''; $('#e_musica').checked = !!e.musica_auto;
+  for (const d of $('#e_vozM').children) d.dataset.on = d.dataset.k === vozMaster(e).id ? '1' : ''; for (const d of $('#e_vel').children) d.dataset.on = Number(d.dataset.k) === velVoz() ? '1' : ''; $('#e_musica').checked = !e.musica_auto;
   for (const d of $('#e_amb').children) d.dataset.on = d.dataset.k === e.ambiente ? '1' : '';
   for (const d of $('#e_mus').children) d.dataset.on = e.musica_auto && !e.musica_asset && d.dataset.k === e.musica_estilo ? '1' : '';
   $('#e_quitaC').hidden = !e.recursos_carpeta;
@@ -1226,7 +1226,7 @@ function pintaEstilo() {
   for (const d of $('#x_elLista').children) d.dataset.on = e.elevenlabs_voz && d.dataset.k === e.elevenlabs_voz.id ? '1' : '';
   for (const d of $('#x_hgLista').children) d.dataset.on = e.heygen_avatar && d.dataset.k === e.heygen_avatar.id ? '1' : '';
   if ($('#e_msgV').dataset.fijo !== '1') $('#e_msgV').textContent = e.voz_asset ? 'Tu voz está lista: se usará en tus vídeos.' : '';
-  if ($('#e_msgM').dataset.fijo !== '1') $('#e_msgM').textContent = !e.musica_auto ? 'Sin música: la añades tú al publicar, desde Instagram o TikTok.' : e.musica_asset ? 'Suena tu canción en lugar de la automática.' : pistaElegida(e) ? `Suena «${nombreCat(pistaElegida(e).categoria)} · ${pistaElegida(e).nombre}» en tus reels sin cara.` : S.lib ? `Claude elegirá para cada reel sin cara una canción de estilo ${nombreCat(e.musica_estilo).toLowerCase()}.` : 'Claude elegirá para cada reel sin cara una pista libre de derechos del estilo marcado.';
+  if ($('#e_msgM').dataset.fijo !== '1') $('#e_msgM').textContent = !e.musica_auto ? 'Sin música de fondo en tus vídeos: la añades tú al publicar, desde Instagram o TikTok.' : e.musica_asset ? 'Suena tu canción de fondo en tus vídeos, en lugar de la automática.' : pistaElegida(e) ? `Suena «${nombreCat(pistaElegida(e).categoria)} · ${pistaElegida(e).nombre}» de fondo en tus vídeos (editados y sin cara).` : S.lib ? `Claude elegirá para cada vídeo (editado o sin cara) una canción de estilo ${nombreCat(e.musica_estilo).toLowerCase()}.` : 'Claude elegirá para cada vídeo una pista libre de derechos del estilo marcado.';
 }
 async function guardaEstilo(patch) {
   S.estilo = { ...estilo(), ...patch }; ls.set('estilo', S.estilo); $('#e_msgF').dataset.fijo = $('#e_msgM').dataset.fijo = $('#e_msgV').dataset.fijo = $('#e_msgC').dataset.fijo = ''; pintaEstilo(); pintaTablero();
@@ -1344,7 +1344,7 @@ $('#e_dropC').addEventListener('drop', e => {
 });
 $('#e_amb').append(...AMBIENTES.map(([k, nombre, desc, extra]) => el('div', { 'data-k': k }, el('b', { text: nombre }), el('span', { text: desc }), el('button', { class: 'mini', type: 'button', text: 'Elegir', onclick: () => guardaEstilo({ ambiente: k, ...extra }) }))));
 $('#e_mus').append(...MUSICAS.map(([k, nombre, desc]) => { const oir = el('button', { class: 'mini', type: 'button', text: '▶ Escuchar' }); oir.addEventListener('click', () => suena(`musica/${k}.mp3`, oir)); return el('div', { 'data-k': k }, el('b', { text: nombre }), el('span', { text: desc }), el('div', { class: 'row' }, oir, el('button', { class: 'mini', type: 'button', text: 'Elegir', onclick: () => guardaEstilo({ musica_estilo: k, musica_auto: true, musica_asset: null }) }))); }));
-$('#e_musica').addEventListener('change', e => guardaEstilo({ musica_auto: e.target.checked }));
+$('#e_musica').addEventListener('change', e => guardaEstilo({ musica_auto: !e.target.checked }));
 $('#m_estilo').append(...MUSICAS.map(([k, nombre]) => el('option', { value: k, text: nombre })));
 $('#m_go').addEventListener('click', async () => {
   const st = $('#m_st'), estiloM = $('#m_estilo').value, desc = $('#m_desc').value.trim();
