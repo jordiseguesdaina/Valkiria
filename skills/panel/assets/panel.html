@@ -244,7 +244,7 @@ a.mini:hover { border-color: var(--fg); color: var(--fg) }
         <a class="tool" href="#video"><b>Editar un vídeo</b><span>Arrastra tu vídeo: voz limpia, cortes y subtítulos palabra a palabra.</span><em>Claude lo monta en tu ordenador</em></a>
       </div>
       <div class="row" id="estado" style="margin:22px 0 8px"></div>
-      <div class="row"><span class="note" id="verTxt"></span><button class="mini" type="button" id="verBtn">Buscar actualización</button><span class="note" id="verSt"></span></div>
+      <div class="row"><span class="note" id="verTxt"></span><button class="mini" type="button" id="verBtn">Buscar actualización</button><button class="go mini" type="button" id="verInst" hidden></button><span class="note" id="verSt"></span></div>
     </section>
 
     <!-- PRIMEROS PASOS -->
@@ -511,8 +511,8 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.3.0';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
-const S = { opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
+const VERSION = '2.3.1';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const S = { version: null, opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
 const limpiaUser = s => (s || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?\s]/)[0];
@@ -1013,7 +1013,7 @@ function pintaActividad() {
   // Un encargo se da por hecho cuando llega su resultado, aunque Claude no lo haya cerrado: el vídeo pedido ya está en el panel, o era una comprobación corta
   const t = x => Date.parse(x.creado || 0), tipoDe = { 'reel-faceless': 'faceless', 'editar-reel': 'editado' };
   const hecho = x => (tipoDe[x.accion] && S.videos.some(v => v.tipo === tipoDe[x.accion] && (!x.guion_id || v.guion_id === x.guion_id) && Date.parse(v.creado || 0) > t(x) - 60000))
-    || (['actualizar-panel', 'abrir-video'].includes(x.accion) && ahora - t(x) > 3 * 60000);
+    || (['actualizar-panel', 'buscar-actualizacion', 'abrir-video'].includes(x.accion) && ahora - t(x) > 3 * 60000);
   for (const x of lista) if ((x.estado === 'enviado' || x.estado === 'en-marcha') && hecho(x)) { x.estado = 'listo'; if (S.db && !cerrados.has(x.id)) { cerrados.add(x.id); S.db.doc('encargos/' + x.id).update({ estado: 'listo', actualizado: new Date().toISOString() }).catch(() => {}); } }
   const vivos = lista.filter(x => (x.estado === 'en-marcha' && ahora - Date.parse(x.actualizado || x.creado || 0) < 45 * 60000) || (x.estado === 'enviado' && ahora - t(x) < 20 * 60000));
   $('#actWrap').hidden = !lista.length;
@@ -1460,15 +1460,27 @@ $('#v_check').addEventListener('click', async () => {
 /* ---------- actualización del panel ----------
 El panel no puede leer GitHub (ni ningún otro servidor). Quien tiene el plugin es el Claude del alumno: una vez al día,
 si el panel está abierto junto a un chat, le pide que compruebe si el plugin trae un panel más nuevo y lo publique encima. */
-$('#verTxt').textContent = 'Panel Valkiria v' + VERSION + '.';
-async function buscarActualizacion(auto) {
-  const st = $('#verSt'), b = $('#verBtn');
-  if (!S.room) { if (!auto) st.textContent = 'Abre el panel en la app de escritorio de Claude, junto a un chat, para actualizarlo.'; return; }
-  const ok = await pedir(b, st, { label: 'Panel Valkiria: buscar actualización', accion: 'actualizar-panel', skill: 'panel', version: VERSION, peticion: `Comprueba si hay una versión más nueva del plugin valkiria y de mi Panel Valkiria (tengo la versión ${VERSION}). Si la hay, actualiza el plugin y publica el panel nuevo sobre este mismo panel, conservando mis datos. Si no la hay, dímelo en una frase.` });
-  if (ok) ls.set('comprobado', Date.now());
-  if (ok && auto) st.textContent = 'Comprobando en el chat si hay una versión nueva…';
+$('#verTxt').textContent = 'Versión instalada: ' + VERSION + '.';
+// Buscar no instala nada: Claude mira qué versión hay y la apunta en el panel. Instalar es otro botón, que el alumno pulsa si quiere.
+const mayor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+function pintaVersion() {
+  const v = S.version || {}, st = $('#verSt'), inst = $('#verInst'), hay = v.disponible && mayor(v.disponible, VERSION);
+  inst.hidden = !hay; if (hay) inst.textContent = 'Instalar la versión ' + v.disponible;
+  if (st.dataset.fijo === '1') return;
+  const hora = v.comprobado ? new Date(v.comprobado).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  st.textContent = hay ? 'Hay una versión nueva disponible: ' + v.disponible + '.' : v.disponible ? 'Tienes la última versión' + (hora ? ' (comprobado el ' + hora + ')' : '') + '.' : '';
 }
-$('#verBtn').addEventListener('click', () => buscarActualizacion(false));
+$('#verBtn').addEventListener('click', async () => {
+  const st = $('#verSt'), b = $('#verBtn'); st.dataset.fijo = '1';
+  if (!S.room) { st.textContent = 'Abre el panel en la app de escritorio de Claude, junto a un chat, para buscar actualizaciones.'; return; }
+  const ok = await pedir(b, st, { label: 'Panel Valkiria: buscar actualización', accion: 'buscar-actualizacion', skill: 'panel', version: VERSION, peticion: `Mira si hay una versión del plugin valkiria más nueva que la que tengo instalada (${VERSION}) y apúntala en mi panel. NO instales ni publiques nada: solo dime cuál hay.` });
+  if (ok) st.textContent = 'Buscando… Claude lo está mirando en el chat y el resultado aparecerá aquí.';
+});
+$('#verInst').addEventListener('click', async () => {
+  const st = $('#verSt'), b = $('#verInst'), v = (S.version || {}).disponible; st.dataset.fijo = '1';
+  const ok = await pedir(b, st, { label: 'Panel Valkiria: instalar actualización', accion: 'actualizar-panel', skill: 'panel', version: VERSION, instalar: v, confirmado: true, peticion: `Instala la versión ${v} del plugin valkiria y publica el panel nuevo sobre este mismo panel, conservando mis datos. Tengo la ${VERSION}. Ya lo he confirmado en el panel: no me preguntes.` });
+  if (ok) st.textContent = 'Instalando la versión ' + v + '… Cuando Claude termine, recarga el panel.';
+});
 
 /* ---------- arranque ---------- */
 S.ficha = ls.get('ficha', {}); S.opc = ls.get('opc', {}) || {}; S.chat = ls.get('chat', []); S.estilo = ls.get('estilo', {}); S.guiones = ls.get('guiones', []); 
@@ -1491,6 +1503,7 @@ if (C && C.use) {
     db.doc('panel/chat').get().then(d => { const m = d && d.exists && (d.data() || {}).mensajes; if (Array.isArray(m) && m.length && !S.chat.length) { S.chat = m; pintaChat(); } }).catch(() => {});
     db.doc('panel/ficha').onSnapshot(s => { if (s.exists) { S.ficha = s.data() || {}; ls.set('ficha', S.ficha); pintaFicha(); } }, () => {});
     db.collection('guiones').onSnapshot(q => { S.guiones = q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.creado).localeCompare(String(a.creado))); pintaTablero(); }, () => {});
+    db.doc('panel/version').onSnapshot(d => { S.version = d.exists ? (d.data() || {}) : null; $('#verSt').dataset.fijo = ''; pintaVersion(); }, () => {});
     db.doc('panel/estilo').onSnapshot(s => { if (s.exists) { S.estilo = s.data() || {}; ls.set('estilo', S.estilo); pintaEstilo(); pintaTablero(); } }, () => {});
     db.collection('encargos').onSnapshot(q => { S.encargos = q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.creado).localeCompare(String(a.creado))); pintaActividad(); }, () => {});
     db.doc('panel/video').onSnapshot(s => { S.video = s.exists ? s.data() : null; }, () => {});

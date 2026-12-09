@@ -27,12 +27,20 @@ El panel es un artefacto que se publica en la cuenta del propio alumno, para que
    - la primera vez, el panel le pedirá permiso para usar Claude y cada conexión;
    - no tiene que copiar ni pegar nada: elige con botones y tú haces el trabajo en el chat.
 
-## Actualizar el panel (encargo `actualizar-panel`, o cuando el alumno lo pida)
-El panel manda este encargo una vez al día al abrirse junto a un chat, con su `version`. Hazlo en silencio y contesta en una frase:
+## Buscar actualización (encargo `buscar-actualizacion`)
+El alumno ha pulsado «Buscar actualización». **Solo se mira; no se instala ni se publica nada.**
+1. Refresca el catálogo: `claude plugin marketplace update valkiria` (esto no instala nada). Si no hay red o falla, dilo y para.
+2. Lee la versión disponible: el campo `version` de `~/.claude/plugins/marketplaces/valkiria/.claude-plugin/plugin.json` (en Windows, `%USERPROFILE%\\.claude\\plugins\\marketplaces\\...`).
+3. Apúntala en el panel: escribe el documento `version` de la colección `panel` (herramienta ArtifactData, `set`) con `{"disponible": "<versión>", "comprobado": "<fecha ISO>"}`. El panel la compara con la suya y, si es más nueva, enseña el botón «Instalar la versión X».
+4. Contesta en una frase: «Hay una versión nueva, la X (tienes la Y). Para instalarla, pulsa «Instalar la versión X» en el panel» o «Tienes la última versión (X)». No ejecutes `claude plugin update` ni publiques el panel.
+
+## Actualizar el panel (encargo `actualizar-panel`)
+Solo se instala cuando el alumno lo pide: llega este encargo porque ha pulsado «Instalar la versión X» en el panel (trae `confirmado: true`: no le preguntes nada más), o te lo pide con sus palabras en el chat. Nunca actualices por tu cuenta ni como parte de otro encargo. Hazlo en silencio y contesta en una frase:
 1. Actualiza el plugin: `claude plugin marketplace update valkiria` y después `claude plugin update valkiria@valkiria`. Si no hay red o falla, dilo y para. Hasta la versión 2.0.9 el plugin se llamaba `master-1-million`: si el alumno aún tiene ese (lo dice `claude plugin list`), quítalo con `claude plugin uninstall master-1-million@valkiria` e instala `valkiria@valkiria`; su panel y sus datos no cambian.
 2. Busca la versión más nueva descargada: la carpeta con el número más alto dentro de `~/.claude/plugins/cache/valkiria/valkiria/` (en Windows, `%USERPROFILE%\\.claude\\plugins\\cache\\...`). Lee `const VERSION = '…'` en su `skills/panel/assets/panel.html`.
 3. Si esa versión es mayor que la `version` del encargo (compara número a número: 0.2.10 es mayor que 0.2.9) (o que la del panel publicado, comprobando el mismo texto en su HTML), publica ese `panel.html` sobre el mismo artefacto siguiendo el paso 3 de arriba (con `data.json` regenerado desde esa carpeta, los mp3 y las capacidades). Los datos del alumno no se pierden: viven en la base de datos del artefacto y en sus archivos, no en la página. Dile «Panel actualizado a la versión X» y que recargue la pestaña.
 4. Si no es mayor, dile «Tu panel está al día (vX)». No publiques nada.
+5. Al acabar, deja apuntado en el documento `version` de la colección `panel` `{"disponible": "<la versión que ha quedado>", "comprobado": "<fecha ISO>"}`.
 Las demás skills del plugin se actualizan solas con el paso 1, pero el chat abierto sigue con las antiguas hasta que el alumno lo reinicie: díselo solo si ha cambiado la versión.
 
 ## Versiones del panel
