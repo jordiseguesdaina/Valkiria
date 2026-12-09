@@ -513,7 +513,7 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.4.0';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const VERSION = '2.4.1';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
 const S = { equipos: null, version: null, opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
@@ -1519,7 +1519,7 @@ function pintaVersion() {
     : !aqui ? 'Pulsa «Buscar actualización» para comprobar la versión en este ordenador.'
     : 'Tienes la última versión' + (hora ? ' (comprobado el ' + hora + ')' : '') + '.';
 }
-const PASOS_VERSION = `Para saber la versión: 1) ejecuta «claude plugin marketplace update valkiria»; 2) lee el campo version del archivo .claude-plugin/plugin.json de la carpeta del catálogo (la que da «claude plugin marketplace list --json» en installLocation; normalmente ~/.claude/plugins/marketplaces/valkiria). No la busques en internet ni en raw.githubusercontent.com: ahí tarda minutos en actualizarse; 3) mira la versión del plugin instalada en ESTE ordenador con «claude plugin list» (valkiria@valkiria). Apunta el resultado en mi panel: en el documento «version» de la colección «panel», disponible y comprobado (fecha y hora ISO); y en el documento «equipos» de la colección «panel», con update, el campo «${DISP}» con {plugin: <versión instalada en este ordenador>, comprobado: <fecha ISO>}. Marca este encargo como listo al acabar.`;
+const PASOS_VERSION = `Para saber la versión: 1) ejecuta «claude plugin marketplace update valkiria»; 2) lee el campo version del archivo .claude-plugin/plugin.json de la carpeta del catálogo (la que da «claude plugin marketplace list --json» en installLocation; normalmente ~/.claude/plugins/marketplaces/valkiria). No la busques en internet ni en raw.githubusercontent.com: ahí tarda minutos en actualizarse. Comprueba que el catálogo se ha refrescado de verdad: «git ls-remote https://github.com/jordiseguesdaina/Valkiria HEAD» tiene que dar el mismo identificador que «git -C <esa carpeta> rev-parse HEAD»; si no coinciden, ejecuta «git -C <esa carpeta> pull» y vuelve a leer el archivo. Si algún comando falla o no puedes comprobarlo (sin red, sin permiso), NO digas que tengo la última versión: di que no has podido comprobarlo y por qué; 3) mira la versión del plugin instalada en ESTE ordenador con «claude plugin list» (valkiria@valkiria). Apunta el resultado en mi panel: en el documento «version» de la colección «panel», disponible y comprobado (fecha y hora ISO); y en el documento «equipos» de la colección «panel», con update, el campo «${DISP}» con {plugin: <versión instalada en este ordenador>, comprobado: <fecha ISO>}. Marca este encargo como listo al acabar.`;
 $('#verBtn').addEventListener('click', async () => {
   const st = $('#verSt'), b = $('#verBtn'); st.dataset.fijo = '1';
   if (!S.room) { st.textContent = 'Abre el panel en la app de escritorio de Claude, junto a un chat, para buscar actualizaciones.'; return; }
