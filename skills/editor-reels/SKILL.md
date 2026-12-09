@@ -8,6 +8,8 @@ Hace tres cosas: limpiar la voz, cortar y subtitular. No pongas zooms, acercamie
 
 Todo se hace en este ordenador, con herramientas gratuitas. No subas el vídeo ni el audio a ningún servicio.
 
+**Si el encargo trae `encargo_id`**, mantén al día su documento `encargos/<encargo_id>` del panel como explica la skill `valkiria` («Encargos que llegan del panel»): `en-marcha` al empezar y, sin falta, `listo` (o `error`) al terminar. Si no lo cierras, el panel sigue diciendo que Claude está con ese encargo.
+
 ## Sin confirmaciones: el trabajo se hace del tirón
 Cuando el alumno encarga un vídeo (desde el panel o por el chat), hazlo entero sin parar a preguntar. No pidas visto bueno del storyboard, de la lista de cortes ni de los fotogramas de muestra; no avises de que ElevenLabs o HeyGen gastan créditos ni pidas permiso para generar; no pidas permiso para instalar lo que falte. Las hojas y listas las revisas tú, corriges lo que veas y sigues. Si falta un dato, elige la opción por defecto y dilo al entregar. Solo te paras si de verdad no puedes seguir: falta un archivo o un conector, o el alumno tiene que iniciar sesión. Al entregar cuenta en dos líneas lo que has decidido por él.
 
@@ -29,27 +31,15 @@ Cuando el alumno encarga un vídeo (desde el panel o por el chat), hazlo entero 
    - el audio final lleva la misma voz en los dos lados: `pan=stereo|c0=cX|c1=cX` (X es el canal elegido). Comprueba al final que izquierda y derecha miden lo mismo;
    - dime qué canal has elegido y por cuánta diferencia.
 
-3. Limpia la voz para que se acerque a un audio de estudio. Hazlo sobre el canal elegido entero, antes de cortar:
-   - **Ruido, con DeepFilterNet** (gratuito, licencia MIT/Apache, funciona sin conexión). Si no existe `deep-filter`, descarga el binario de tu sistema desde `https://github.com/Rikorose/DeepFilterNet/releases` (versión 0.5.6):
-     - Mac con Apple Silicon: `deep-filter-0.5.6-aarch64-apple-darwin`
-     - Mac con Intel: `deep-filter-0.5.6-x86_64-apple-darwin`
-     - Linux: `deep-filter-0.5.6-x86_64-unknown-linux-musl`
-     - Windows: `deep-filter-0.5.6-x86_64-pc-windows-msvc.exe`
-     Guárdalo en la carpeta de trabajo, dale permiso de ejecución (`chmod +x`) y, en Mac, quítale la cuarentena (`xattr -d com.apple.quarantine <archivo>`). Confirma las opciones con `--help`.
-     Solo acepta WAV a 48 kHz:
-     `ffmpeg -i <vídeo> -vn -af "pan=mono|c0=cX" -ar 48000 -c:a pcm_s16le voz.wav`
-     `deep-filter -D -a 30 -o limpio voz.wav` (deja el resultado en `limpio/voz.wav`)
-     - `-D` es obligatorio: compensa el retardo del filtro. Sin él, la voz se desincroniza de la imagen.
-     - `-a 30` limita la reducción a 30 dB y deja un fondo natural. Sin límite, los silencios quedan en silencio digital absoluto y suena artificial.
-     - Si aun así queda ruido, añade `--pf` (más fuerte).
-   - **Si no se puede instalar**, usa solo ffmpeg para el ruido: `afftdn=nr=12:nf=-50`. Avísame de que el resultado será peor.
-   - **Eco y acabado**, con ffmpeg, después del ruido:
-     `highpass=f=80,equalizer=f=300:t=q:w=1:g=-2,equalizer=f=4500:t=q:w=1:g=2,agate=threshold=0.01:ratio=2:range=0.25:attack=5:release=150`
-     El corte de graves quita retumbe, la ecualización quita el sonido «a caja» y da claridad, y la puerta suave baja la cola de eco entre palabras. El eco no se puede eliminar del todo con herramientas gratuitas: se atenúa.
-   - No te pases: si la voz suena metálica, entrecortada o robótica, baja la limpieza (baja `-a` a 20, quita `--pf`, o reduce `range` de la puerta). Una voz natural con algo de sala es mejor que una voz limpia con artefactos.
-   - Mide el ruido de fondo antes y después en un tramo sin voz (`astats`, nivel RMS) y dime cuántos dB ha bajado.
-   - Guarda dos audios cortos de la misma frase, `voz-antes.mp3` y `voz-despues.mp3`, para que yo los compare de oído.
-   - Usa esta voz limpia para el montaje. Para medir silencios y decidir los cortes, usa la voz sin limpiar.
+3. **Limpia la voz siempre: quita el ruido de fondo y atenúa el eco.** Es obligatorio en todos los vídeos; no te lo saltes aunque la grabación parezca limpia. Hazlo sobre el bruto entero, antes de transcribir y de cortar, con el programa de la carpeta de scripts de `reels-faceless` (junto a `montar.py`):
+
+   `python3 <scripts>/limpiar_voz.py <bruto> <carpeta de trabajo>/bruto-limpio.mp4`
+
+   - Deja un vídeo igual que el bruto (la imagen no se toca) con la voz limpia, la misma en los dos lados. **A partir de aquí trabaja con ese vídeo**: transcripción, cortes y montaje.
+   - Elige solo el micro bueno si el vídeo trae dos (lo del paso 2 lo hace él; con `--canal 0` o `1` lo fijas tú si se equivoca).
+   - El ruido lo quita DeepFilterNet (gratuito, funciona sin conexión; lo descarga él la primera vez, 28 MB, a `~/.valkiria/bin`, sin preguntar). El eco se atenúa con un corte de graves, ecualización contra el sonido «a caja» y una puerta suave entre palabras: baja mucho, pero no desaparece del todo.
+   - Al terminar dice cuántos dB ha bajado el ruido de fondo: apúntalo para la entrega. Si dice que ha usado «el filtro sencillo», DeepFilterNet no ha podido arrancar: sigue, y dilo al entregar.
+   - `--fuerza fuerte` si queda ruido o mucho eco (grabado en una sala grande, con aire acondicionado, en la calle); `--fuerza suave` si la voz sale metálica, entrecortada o robótica. Por defecto, `normal`. Una voz natural con algo de sala es mejor que una voz limpia con artefactos.
 
 4. Transcribe palabra por palabra con el alineado fino, sobre el canal elegido a 16 kHz mono:
    `whisper-cli -m <modelo> -l es -ml 1 -sow --dtw small -ojf`

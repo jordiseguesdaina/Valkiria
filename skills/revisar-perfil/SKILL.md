@@ -29,6 +29,8 @@ Sigue el tono de la skill `valkiria` y lee `alumno.md` para conocer el nicho.
 5. Si algo no se ve en la captura (por ejemplo, las destacadas), dilo en vez de suponerlo.
 6. Cierra con la clase y el empujón: «Tienes la clase donde Jordi explica cómo diseñar tu perfil en el Módulo 3 - Clase 6, con el PDF resumen justo debajo. Aplica estos cambios y mándame otra captura para revisarlo de nuevo. ¡Hazlo ahora, no esperes!»
 
+**Si el encargo trae `encargo_id`**, mantén al día su documento `encargos/<encargo_id>` del panel como explica la skill `valkiria` («Encargos que llegan del panel»): `en-marcha` al empezar y, sin falta, `listo` (o `error`) al terminar. Si no lo cierras, el panel sigue diciendo que Claude está con ese encargo.
+
 ## Cuando llega del panel (encargo `revisar-perfil`)
 
 El alumno ha pulsado «Revisar mi perfil» en su Panel Valkiria y espera ver la revisión allí, no en el chat:

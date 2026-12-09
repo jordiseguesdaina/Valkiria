@@ -50,6 +50,7 @@ try: dur = json.load(open(os.path.join(T, "palabras.json"), encoding="utf-8"))["
 except Exception: dur = 10
 json.dump({"tramos": [[0.0, round(dur * 0.45, 2)], [round(dur * 0.55, 2), round(dur, 2)]]}, open(os.path.join(T, "cortes.json"), "w", encoding="utf-8"))
 json.dump({"subtitulos": "#FFFFFF", "corporativo": "#FFD400"}, open(os.path.join(T, "estilo.json"), "w", encoding="utf-8"))
+paso("limpieza de voz (limpiar_voz.py)", py + [os.path.join(F, "limpiar_voz.py"), "bruto.mp4", "bruto limpio ñ.mp4"], "bruto limpio ñ.mp4")
 paso("montaje con cortes (montar.py)", py + [os.path.join(F, "montar.py"), "bruto.mp4", "cortes.json", "palabras.json", "editado.mp4", "--destacar", "negocio|muchos años", "--estilo", "estilo.json", "--formato", "vertical", "--centro", "0.5"], "editado.mp4")
 if os.path.exists(os.path.join(T, "musica.mp3")): paso("música de fondo en un vídeo montado (musica_fondo.py)", py + [os.path.join(F, "musica_fondo.py"), "editado.mp4", "musica.mp3", "editado con música ñ.mp4"], "editado con música ñ.mp4")
 # Panel: audio a JSON y vuelta

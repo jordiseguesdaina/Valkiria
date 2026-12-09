@@ -12,14 +12,14 @@ plan.json:
   "formato": "vertical",            (o "horizontal")
   "ambiente": "neutro",             (o "motivacional": más oscuro y contrastado; o "alegre": luminoso y con más color)
   "planos": [
-    {"recurso": "clips/pareja.mp4", "desde": 2.0, "dur": 3.4},      ("estabilizar": false en un plano para no estabilizarlo)
+    {"recurso": "clips/pareja.mp4", "desde": 2.0, "dur": 3.4},      
     {"recurso": "fotos/local.jpg", "dur": 2.8}
   ]
 }
 La suma de los planos se ajusta sola a la duración de la voz (se estira o recorta el último) y los subtítulos salen de
-la voz. Los recursos propios revisados antes con recursos_propios.py se tratan solos: si el trozo que se usa tiembla,
-el encuadre se mueve para compensarlo y, al pasar un horizontal a vertical, el recorte sigue a la persona si sale
-alguien. Sin "voz" (no recomendado) cada plano dura lo que diga "dur" y muestra su "texto". Las rutas son relativas al plan.
+la voz. Los recursos propios revisados antes con recursos_propios.py se tratan solos: al pasar un horizontal a
+vertical, el recorte sigue a la persona si sale alguien, con movimientos suaves. No se estabiliza nada: el vídeo se
+deja como se grabó. Sin "voz" (no recomendado) cada plano dura lo que diga "dur" y muestra su "texto". Las rutas son relativas al plan.
 """
 import argparse, json, os, shutil, subprocess, sys, tempfile
 if os.name == "nt" and __name__ == "__main__" and not sys.flags.utf8_mode:      # Windows: se relanza con todo en UTF-8 (consola, archivos y ffmpeg)
@@ -59,10 +59,18 @@ def encuadre_propio(ficha, ruta, desde, d, i, tmp, estab):
                 for (a, xa), (b, xb) in zip(pts, pts[1:]):
                     if t <= b: return xa + (xb - xa) * (t - a) / max(b - a, 1e-6)
                 return pts[-1][1]
-            xs = [en(k / 30) for k in range(n)]
-            xs = [sum(xs[max(0, k - 18):k + 19]) / len(xs[max(0, k - 18):k + 19]) for k in range(n)]      # cámara con arranque y frenada suaves (1,2 s)
-            px = [x * ancho - W / 2 for x in xs]
-            if max(px) - min(px) < W * 0.06: px = [sorted(px)[n // 2]] * n                                # casi no se mueve: recorte fijo
+            px = [en(k / 30) * ancho - W / 2 for k in range(n)]
+            if max(px) - min(px) < W * 0.12: px = [sorted(px)[n // 2]] * n                                # casi no se mueve: recorte fijo
+            else:
+                # como un operador de cámara: no se mueve mientras la persona siga cerca del centro (zona muerta) y, cuando
+                # se mueve, arranca y frena suave. Así no hay vaivén con cada gesto.
+                zona, cam, c = W * 0.10, [], px[0]
+                for p in px:
+                    if p - c > zona: c = p - zona
+                    elif c - p > zona: c = p + zona
+                    cam.append(c)
+                for _ in range(3): cam = [sum(cam[max(0, k - 12):k + 13]) / len(cam[max(0, k - 12):k + 13]) for k in range(n)]
+                px = cam
             xs = px; sigue = True
     if xs is None and not sac: return f"scale={W}:{H}:force_original_aspect_ratio=increase:force_divisible_by=2,crop={W}:{H}", False, False
     if xs is None: xs = [(ancho - W) / 2] * n
@@ -73,7 +81,7 @@ def encuadre_propio(ficha, ruta, desde, d, i, tmp, estab):
         ys = [y + max(-tope, min(tope, sac[min(k, len(sac) - 1)][1] * ancho)) for k, y in enumerate(ys)]
     xs = [min(max(x, 0), ancho - W) for x in xs]; ys = [min(max(y, 0), alto - H) for y in ys]
     with open(os.path.join(tmp, f"enc{i}.txt"), "w", encoding="ascii") as f:
-        for k in range(1, n): f.write(f"{k / 30:.4f} crop@p{i} x {xs[k]:.1f}, crop@p{i} y {ys[k]:.1f};\n")
+        for k in range(1, n): f.write(f"{(k - 0.5) / 30:.5f} crop@p{i} x {xs[k]:.1f}, crop@p{i} y {ys[k]:.1f};\n")
     return f"scale={ancho}:{alto},sendcmd=f=enc{i}.txt,crop@p{i}={W}:{H}:{xs[0]:.1f}:{ys[0]:.1f}", sigue, bool(sac)
 
 def main():
@@ -143,7 +151,7 @@ def main():
                 propios["n"] += 1
                 tr, parte = RP.tramo_de(ficha, desde, d)
                 if parte < 0.9: propios["fuera"].append(i + 1)
-                quiere = bool(tr and tr["estabilizar"] and pl.get("estabilizar", True) and not a.storyboard)
+                quiere = bool(pl.get("estabilizar") is True and not a.storyboard)      # solo si el plano lo pide: por defecto el vídeo se deja como se grabó
                 enc, sigue, hecho = encuadre_propio(ficha, ruta, desde, d, i, tmp, quiere)
                 propios["sigue"] += sigue; propios["estab"] += hecho; propios["sin"] += quiere and not hecho
             ins += ["-stream_loop", "-1", "-ss", str(desde), "-t", str(d + 0.5), "-i", ruta]
@@ -188,7 +196,7 @@ def main():
     if r.returncode != 0: sys.exit("ffmpeg ha fallado al montar.")
     l, pk = M.ajusta_volumen(salida) if voz else M.volumen(["-i", salida, "-af", "ebur128=peak=true", "-vn"])
     if propios["n"]:
-        print(f"Recursos propios: {propios['n']} planos, {propios['estab']} estabilizados, {propios['sigue']} con el recorte siguiendo a la persona."
+        print(f"Recursos propios: {propios['n']} planos, {propios['sigue']} con el recorte siguiendo a la persona."
               + (f" {propios['sin']} sin estabilizar porque falta opencv (python -m pip install \"opencv-python-headless<5\" numpy)." if propios["sin"] else "")
               + (" AVISO: los planos " + ", ".join(map(str, propios["fuera"])) + " caen fuera de los tramos utilizables." if propios["fuera"] else ""))
     print(f"{salida}: {total:.1f} s, {n} planos, {len(bl)} textos, " + (f"{l} LUFS, pico {pk} dB" if voz or plan.get("musica") else "sin sonido (el alumno pone la música al publicar)"))

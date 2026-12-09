@@ -8,6 +8,8 @@ Probada de principio a fin una vez, a escala reducida (17 cuentas, 8 reels). El 
 
 Sigue el tono de la skill `valkiria`. Es el método del Módulo 3 - Clase 11 (cómo buscar vídeos virales), hecho entero por ti. El alumno no te da cuentas, no copia enlaces y no transcribe nada: lo único que puede tener que hacer es iniciar sesión en Instagram en el navegador.
 
+**Si el encargo trae `encargo_id`**, mantén al día su documento `encargos/<encargo_id>` del panel como explica la skill `valkiria` («Encargos que llegan del panel»): `en-marcha` al empezar y, sin falta, `listo` (o `error`) al terminar. Si no lo cierras, el panel sigue diciendo que Claude está con ese encargo.
+
 ## 0. Lo que necesitas
 - El nicho del alumno: en `alumno.md` o en la ficha de su panel (documento `ficha` de la colección `panel`). Si no hay, pregúntalo.
 - Un navegador que puedas manejar y en el que puedas ejecutar JavaScript, con el alumno dentro de Instagram: la búsqueda por hashtag solo funciona con sesión iniciada. Sirve la extensión Claude en Chrome o el navegador de la app de Claude. Empieza abriendo tú Instagram, sin preguntarle antes si tiene sesión. Si no la tiene, deja abierta la página de inicio de sesión, dile en una frase «Entra con tu cuenta de Instagram en la ventana que te he abierto y dime "ya"» y sigue cuando te avise; nunca escribas tú su contraseña.

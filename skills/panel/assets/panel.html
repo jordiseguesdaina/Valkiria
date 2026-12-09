@@ -511,7 +511,7 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.2.0';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const VERSION = '2.3.0';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
 const S = { opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
@@ -735,7 +735,7 @@ function bloqueVideo(v, conTitulo) {
   return el('div', { class: 'video-hecho' }, vid, info);
 }
 function pintaVideos() {
-  pintaInicio();
+  pintaInicio(); pintaActividad();
   const box = $('#mv_list'); if (!box) return;
   if (!S.videos.length) { box.replaceChildren(el('div', { class: 'empty', text: 'Aún no hay vídeos. Cuando Claude termine uno (editado o sin cara) aparecerá aquí y en su guion.' })); return; }
   box.replaceChildren(...S.videos.map(v => bloqueVideo(v, true)));
@@ -1007,9 +1007,15 @@ function pintaInicio() {
     el('b', { text: titulo }), el('span', { text: texto }), el('div', { class: 'row' }, el('button', { class: 'go', type: 'button', text: boton, onclick: () => { location.hash = destino; } }))].filter(Boolean));
 }
 const ESTADO_ENC = { enviado: 'Enviado', 'en-marcha': 'En marcha', listo: 'Listo', error: 'No se pudo' };
+const cerrados = new Set();
 function pintaActividad() {
   const ahora = Date.now(), dia = 24 * 3600 * 1000, lista = S.encargos.filter(x => x.titulo !== 'lo grabo yo' && ahora - Date.parse(x.creado || 0) < dia).slice(0, 6);
-  const vivos = lista.filter(x => x.estado === 'en-marcha' || (x.estado === 'enviado' && ahora - Date.parse(x.creado || 0) < 30 * 60000));
+  // Un encargo se da por hecho cuando llega su resultado, aunque Claude no lo haya cerrado: el vídeo pedido ya está en el panel, o era una comprobación corta
+  const t = x => Date.parse(x.creado || 0), tipoDe = { 'reel-faceless': 'faceless', 'editar-reel': 'editado' };
+  const hecho = x => (tipoDe[x.accion] && S.videos.some(v => v.tipo === tipoDe[x.accion] && (!x.guion_id || v.guion_id === x.guion_id) && Date.parse(v.creado || 0) > t(x) - 60000))
+    || (['actualizar-panel', 'abrir-video'].includes(x.accion) && ahora - t(x) > 3 * 60000);
+  for (const x of lista) if ((x.estado === 'enviado' || x.estado === 'en-marcha') && hecho(x)) { x.estado = 'listo'; if (S.db && !cerrados.has(x.id)) { cerrados.add(x.id); S.db.doc('encargos/' + x.id).update({ estado: 'listo', actualizado: new Date().toISOString() }).catch(() => {}); } }
+  const vivos = lista.filter(x => (x.estado === 'en-marcha' && ahora - Date.parse(x.actualizado || x.creado || 0) < 45 * 60000) || (x.estado === 'enviado' && ahora - t(x) < 20 * 60000));
   $('#actWrap').hidden = !lista.length;
   $('#act').replaceChildren(...lista.map(x => {
     const vivo = vivos.includes(x), parado = x.estado === 'enviado' && !vivo;

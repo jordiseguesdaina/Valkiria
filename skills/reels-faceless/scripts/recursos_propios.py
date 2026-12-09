@@ -4,7 +4,7 @@ Uso: python recursos_propios.py <carpeta o vídeo> [--hoja hoja.jpg] [--rehacer]
 
 Mide en cada vídeo, 12 veces por segundo, cuánto tiembla y cuánto se mueve la cámara, si la imagen está nítida y si
 está muy oscura o quemada, y dónde hay una persona (la cara, o el cuerpo si está de espaldas o lejos). Con eso apunta los tramos utilizables (cámara quieta o con movimiento
-suave, imagen enfocada), si conviene estabilizarlos y, si sale una persona, por dónde va, para que el recorte vertical
+suave, imagen enfocada), si tienen algo de temblor y, si sale una persona, por dónde va, para que el recorte vertical
 de un vídeo horizontal la siga. Un vídeo sin nadie (unas manos tecleando, un paisaje) vale igual: solo cuenta que esté
 estable y nítido.
 
@@ -19,7 +19,7 @@ for _s in (sys.stdout, sys.stderr):
     try: _s.reconfigure(encoding="utf-8", errors="replace")
     except Exception: pass
 
-VERSION = 4
+VERSION = 7
 FPS = 12                       # medidas por segundo
 LADO = 640                     # lado largo al que se mide
 VID = (".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mts")
@@ -38,6 +38,7 @@ P = dict(
     margen_s=0.15,       # se recorta a cada lado del tramo
     estab_desde=0.12,    # % del ancho: temblor a partir del cual el tramo se estabiliza al montar
     persona_min=0.35,    # parte del tramo con una persona detectada para decir que sale alguien
+    de_pie_min=0.2,      # una persona de pie y entera cuenta desde esta parte del alto (el ponente en un plano general)
     prota_min=0.3,       # la persona a seguir ocupa al menos esta parte del alto (una cara cuenta como 6 veces su alto)
     quietos_min=0.12,     # si esta parte de los puntos no se mueve, la cámara está quieta aunque algo grande se mueva delante (unas manos)
 )
@@ -112,7 +113,7 @@ def _cuerpos(cv2, np):
                 d = reg[j].reshape(4, -1); e = np.exp(d - d.max(1, keepdims=True)); d = (e / e.sum(1, keepdims=True) * np.arange(d.shape[1])).sum(1) * paso
                 cx, cy = (j % lado) * paso, (j // lado) * paso
                 x1, y1, x2, y2 = (cx - d[0]) / k, (cy - d[1]) / k, (cx + d[2]) / k, (cy + d[3]) / k
-                if (y2 - y1) > ah * 0.2: res.append((float(x1), float(y1), float(x2 - x1), float(y2 - y1), float(p[j])))
+                if (y2 - y1) > ah * 0.15: res.append((float(x1), float(y1), float(x2 - x1), float(y2 - y1), float(p[j])))
         return res
     return cuerpos
 
@@ -152,15 +153,26 @@ def analiza(video):
         dx.append(t[0]); dy.append(t[1]); quietos.append(q)
         if i % 2 == 0:                                   # personas 6 veces por segundo: la cara si se ve; si no, el cuerpo
             # candidatos con su tamaño «de cuerpo entero» (una cara equivale a unas 6 veces su alto), para comparar caras y cuerpos
-            cs = [(c[0], c[1], c[2], c[3], c[3] * 6) for c in caras(bgr)] + [(c[0], c[1], c[2], c[3], c[3]) for c in (cuerpos(bgr) if cuerpos else [])]
-            cs = [c for c in cs if c[4] >= ah * P["prota_min"]]              # el público de fondo no cuenta: tiene que ser alguien grande en el plano
+            fs, bs = caras(bgr), (cuerpos(bgr) if cuerpos else [])
+            # Una cara enorme lejos de una persona que está de pie es una pantalla del escenario, no el ponente: se sigue a la persona
+            de_pie = [b for b in bs if b[3] >= b[2] * 1.5 and ah * P["de_pie_min"] <= b[3] <= ah * 0.8]
+            antes = len(fs)
+            if de_pie:
+                fs = [f for f in fs if not (f[3] >= ah * 0.18 and all(abs(f[0] + f[2] / 2 - (b[0] + b[2] / 2)) > max(b[2], f[2] * 0.5) for b in de_pie))]
+            pantalla = len(fs) < antes
+            cs = [(c[0], c[1], c[2], c[3], c[3] * 6) for c in fs] + [(c[0], c[1], c[2], c[3], c[3]) for c in (de_pie if pantalla else bs)]
+            cs = [c for c in cs if c[4] >= ah * (P["de_pie_min"] if pantalla else P["prota_min"])]   # el público de fondo no cuenta: tiene que ser alguien grande en el plano
             if cs:
                 tope = max(c[4] for c in cs); cs = [c for c in cs if c[4] >= tope * 0.7]      # los protagonistas; entre ellos, el mismo de antes
                 c = min(cs, key=lambda c: abs(c[0] + c[2] / 2 - ult)) if ult is not None and min(abs(c[0] + c[2] / 2 - ult) for c in cs) < aw * 0.15 else max(cs, key=lambda c: c[4])
                 ult = c[0] + c[2] / 2
-                det.append((i / FPS, ult / aw, (c[1] + c[3] / 2) / ah, c[3] / ah))
+                # se apunta si es una cara grande suelta (puede ser una pantalla) o una persona de pie con pantalla detrás
+                det.append((i / FPS, ult / aw, (c[1] + c[3] / 2) / ah, c[3] / ah, "pantalla" if pantalla else "cara" if (c[4] > c[3] and c[3] >= ah * 0.18) else "otro"))
         prev = gris; i += 1
     proc.wait(); n = i
+    # Si en una parte del vídeo se ha visto a alguien de pie con una cara enorme en otro sitio, esa cara es una pantalla
+    # en todo el vídeo: se descartan las veces que se siguió a la cara porque no se detectó a la persona
+    if det and sum(d[4] == "pantalla" for d in det) >= 0.15 * len(det): det = [d for d in det if d[4] != "cara"]
     if n < FPS: return None
     dx, dy, nit, luz = (np.array(v, dtype=np.float64) for v in (dx, dy, nit, luz))
     # si durante un rato una parte de los puntos no se mueve nada, la cámara está quieta y lo que se mueve es algo grande
@@ -277,10 +289,10 @@ def main():
         print(f"{v}  ({f['dur']:.1f} s, {f['ancho']}x{f['alto']})" + ("" if nuevo else "  [ya revisado]"))
         if not f["tramos"]: print("    ningún tramo utilizable (tiembla, va desenfocado o es muy corto)")
         for t in f["tramos"]:
-            print(f"    desde {t['desde']:6.2f} hasta {t['hasta']:6.2f}  ({t['hasta'] - t['desde']:4.1f} s)  nota {t['nota']:4.1f}  " + ("cámara quieta" if t["movimiento"] < 1.5 else f"movimiento suave ({t['movimiento']:.0f} %/s)") + (", se estabilizará" if t["estabilizar"] else "") + (", sale una persona (el recorte la sigue)" if t["persona"] else ", sin persona"))
+            print(f"    desde {t['desde']:6.2f} hasta {t['hasta']:6.2f}  ({t['hasta'] - t['desde']:4.1f} s)  nota {t['nota']:4.1f}  " + ("cámara quieta" if t["movimiento"] < 1.5 else f"movimiento suave ({t['movimiento']:.0f} %/s)") + (", con algo de temblor" if t["estabilizar"] else "") + (", sale una persona (el recorte la sigue)" if t["persona"] else ", sin persona"))
     util = sum(t["hasta"] - t["desde"] for f in fichas for t in f["tramos"]); tot = sum(f["dur"] for f in fichas)
     print(f"\n{len(fichas)} vídeos ({nuevos} revisados ahora), {util:.0f} s utilizables de {tot:.0f} s. En el plan, pon cada plano dentro de uno de esos tramos («desde» y «dur»).")
-    if a.hoja and hoja(fichas, os.path.abspath(a.hoja)): print(f"Hoja de tramos en {a.hoja} (P: sale una persona; E: se estabilizará).")
+    if a.hoja and hoja(fichas, os.path.abspath(a.hoja)): print(f"Hoja de tramos en {a.hoja} (P: sale una persona; E: con algo de temblor).")
 
 if __name__ == "__main__":
     main()
