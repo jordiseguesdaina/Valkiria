@@ -71,7 +71,7 @@ El `ambiente` del estilo marca qué imágenes buscar:
 - `alegre`: imágenes luminosas, cercanas y divertidas. Gente riendo, amigas, café, flores, colores claros, casa bonita. Busca «friends laughing», «woman smiling», «bright kitchen», «confetti».
 
 Si el encargo del panel trae `recursos`, respétalo: `propios` es la carpeta del alumno (`recursos_carpeta`), `internet` es Pexels o Mixkit; si trae los dos, primero lo suyo y lo demás de internet. Sin ese campo, un recurso por frase o por idea, por este orden:
-1. Vídeos y fotos del propio alumno. Si el estilo trae `recursos_carpeta`, mira primero ahí (si la ruta no es completa, búscala dentro de su carpeta de usuario). Si no hay carpeta, usa vídeos de internet. Sus vídeos se revisan antes de elegir (apartado «Recursos propios» de abajo).
+1. Vídeos y fotos del propio alumno. Si el estilo trae `recursos_carpeta`, mira primero ahí (si la ruta no es completa, búscala dentro de su carpeta de usuario). Si no hay carpeta, usa vídeos de internet. El reel es vertical salvo que el encargo diga `horizontal`: no lo preguntes. Sus vídeos se revisan antes de elegir (apartado «Recursos propios» de abajo).
 2. Pexels, que es gratis y permite uso comercial:
    - busca en el navegador `https://www.pexels.com/search/videos/<idea en inglés>/?orientation=portrait` (o `landscape` para un vídeo horizontal) y lee los identificadores de los vídeos (enlaces `/video/…-<número>/`);
    - elige los que ilustran la frase, sin marcas ni caras de famosos;
