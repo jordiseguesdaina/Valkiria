@@ -234,7 +234,7 @@ a.mini:hover { border-color: var(--fg); color: var(--fg) }
       <div class="eyebrow">Máster 1 Million</div>
       <h1 id="hola">Tu tutora para crear, grabar y publicar</h1>
       <div class="sig" id="sig"></div>
-      <div id="actWrap" hidden><h2 style="margin-top:0">Lo que está haciendo Claude</h2><div class="act" id="act"></div></div>
+      <div id="actWrap" hidden><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin-top:0">Lo que está haciendo Claude</h2><button class="mini" type="button" id="actBorrar">Borrar historial</button></div><div class="act" id="act"></div></div>
       <h2 style="margin-top:8px">Herramientas</h2>
       <div class="grid">
         <a class="tool" href="#dudas"><b>Chat con Valkiria</b><span>Habla con tu tutora: marca personal, contenido y ventas, con la clase del máster donde profundizar.</span></a>
@@ -439,7 +439,7 @@ a.mini:hover { border-color: var(--fg); color: var(--fg) }
       <p class="lead">Pulsa el botón. Claude busca las cuentas más virales de tu sector, en español y en inglés, y te trae sus mejores reels transcritos.</p>
       <div class="panel stack">
         <div class="row"><button class="go" id="c_inv" type="button">Investigar mi competencia</button><span class="note" id="c_st"></span></div>
-        <span class="note" id="c_fecha"></span>
+        <div class="row"><span class="note" id="c_fecha"></span><button class="mini" type="button" id="c_borrar" hidden>Borrar análisis de competencia</button><span class="note" id="c_borrarSt"></span></div>
       </div>
       <h2>Cuentas más virales de tu sector</h2>
       <div id="c_cuentas_t"></div>
@@ -511,7 +511,7 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.3.2';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const VERSION = '2.3.3';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
 const S = { version: null, opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
@@ -1007,6 +1007,12 @@ function pintaInicio() {
     el('b', { text: titulo }), el('span', { text: texto }), el('div', { class: 'row' }, el('button', { class: 'go', type: 'button', text: boton, onclick: () => { location.hash = destino; } }))].filter(Boolean));
 }
 const ESTADO_ENC = { enviado: 'Enviado', 'en-marcha': 'En marcha', listo: 'Listo', error: 'No se pudo' };
+function dosClics(btn, texto, hacer) {                    // la primera pulsación pide confirmación; la segunda, antes de 3 s, lo hace
+  btn.addEventListener('click', async () => {
+    if (!btn.dataset.ok) { btn.dataset.ok = 1; btn.textContent = '¿Seguro? Pulsa otra vez'; setTimeout(() => { delete btn.dataset.ok; btn.textContent = texto; }, 3000); return; }
+    delete btn.dataset.ok; btn.textContent = texto; btn.disabled = true; try { await hacer(); } finally { btn.disabled = false; }
+  });
+}
 const cerrados = new Set();
 function pintaActividad() {
   const ahora = Date.now(), dia = 24 * 3600 * 1000, lista = S.encargos.filter(x => x.titulo !== 'lo grabo yo' && ahora - Date.parse(x.creado || 0) < dia).slice(0, 6);
@@ -1025,6 +1031,7 @@ function pintaActividad() {
       el('span', { class: 'pill ' + (x.estado === 'listo' ? 'ok' : x.estado === 'error' ? 'bad' : parado ? 'warn' : ''), text: parado ? 'Sin respuesta: mira el chat' : (ESTADO_ENC[x.estado] || x.estado) }),
       el('span', { class: 'note', text: hora }), vivo ? null : quitar, x.nota ? el('span', { class: 'nota', text: x.nota }) : null);
   }));
+  S.vivos = new Set(vivos.map(x => x.id)); $('#actBorrar').hidden = !S.encargos.some(x => !S.vivos.has(x.id));
   const na = $('#navAct'); na.hidden = !vivos.length;
   na.replaceChildren(el('span', { class: 'gira' }), vivos.length === 1 ? 'Claude está con: ' + (vivos[0].titulo || 'un encargo') : `Claude está con ${vivos.length} encargos`);
 }
@@ -1104,7 +1111,7 @@ function pintaTabla() {
   if (!S.virales.length) { box.replaceChildren(); return; }
   box.replaceChildren(el('div', { class: 'virales' }, ...ordenados().map(r => tarjetaViral(r, true))));
 }
-function pintaInforme() { $('#c_informe').textContent = S.informe.texto || ''; $('#c_inf_wrap').hidden = !S.informe.texto; $('#c_fecha').textContent = S.informe.fecha ? 'Última investigación: ' + S.informe.fecha : ''; }
+function pintaInforme() { pintaBorrarComp(); $('#c_informe').textContent = S.informe.texto || ''; $('#c_inf_wrap').hidden = !S.informe.texto; $('#c_fecha').textContent = S.informe.fecha ? 'Última investigación: ' + S.informe.fecha : ''; }
 $('#c_orden').addEventListener('change', pintaTabla);
 $('#c_inv').addEventListener('click', async e => { if (!pideNicho($('#c_st'))) return; const ok = await pedir(e.currentTarget, $('#c_st'), { label: 'Panel Valkiria: investigar mi competencia', accion: 'investigar-competencia', skill: 'investigar-competencia', peticion: 'Investiga a mi competencia con la skill investigar-competencia: busca tú las cuentas más virales de mi sector en español y en inglés, transcribe sus mejores reels y vuelca los resultados en mi Panel Valkiria. Si Instagram pide iniciar sesión, deja la ventana abierta para que entre yo y sigue cuando te avise.' }); if (ok) $('#c_st').textContent = 'Enviado. Claude abre Instagram desde el chat; si te pide iniciar sesión, entra con tu cuenta y avísale. Tarda un rato: los resultados aparecen aquí solos.'; });
 $('#c_go').addEventListener('click', () => conBoton($('#c_go'), $('#c_err2'), async () => {
@@ -1460,6 +1467,20 @@ $('#v_check').addEventListener('click', async () => {
 /* ---------- actualización del panel ----------
 El panel no puede leer GitHub (ni ningún otro servidor). Quien tiene el plugin es el Claude del alumno: una vez al día,
 si el panel está abierto junto a un chat, le pide que compruebe si el plugin trae un panel más nuevo y lo publique encima. */
+// Borrar historial: quita todos los encargos terminados o sin respuesta; los que están en marcha se quedan
+dosClics($('#actBorrar'), 'Borrar historial', async () => {
+  const fuera = S.encargos.filter(x => !(S.vivos && S.vivos.has(x.id)));
+  if (S.db) await Promise.all(fuera.map(x => S.db.doc('encargos/' + x.id).delete().catch(() => {})));
+  S.encargos = S.encargos.filter(x => !fuera.includes(x)); pintaActividad();
+});
+// Borrar análisis de competencia: cuentas, vídeos virales e informe. Los guiones ya guardados en «Mis guiones» no se tocan
+const hayCompetencia = () => !!(S.cuentas.length || S.virales.length || S.informe.texto);
+const pintaBorrarComp = () => { $('#c_borrar').hidden = !hayCompetencia(); };
+dosClics($('#c_borrar'), 'Borrar análisis de competencia', async () => {
+  if (S.db) await Promise.all(['virales', 'cuentas', 'informe'].map(d => S.db.doc('panel/' + d).delete().catch(() => {})));
+  S.virales = []; S.cuentas = []; S.informe = {}; pintaTabla(); pintaCuentas(); pintaInforme();
+  $('#c_borrarSt').textContent = 'Análisis borrado. Tus guiones guardados siguen en «Mis guiones».';
+});
 $('#verTxt').textContent = 'Versión instalada: ' + VERSION + '.';
 // Buscar no instala nada: Claude mira qué versión hay y la apunta en el panel. Instalar es otro botón, que el alumno pulsa si quiere.
 const mayor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -1512,9 +1533,9 @@ if (C && C.use) {
     db.doc('panel/video').onSnapshot(s => { S.video = s.exists ? s.data() : null; }, () => {});
     db.collection('videos').onSnapshot(q => { S.videos = q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.creado).localeCompare(String(a.creado))); pintaVideos(); pintaTablero(); }, () => {});
     const lista = s => (s.exists && Array.isArray((s.data() || {}).items)) ? s.data().items : [];
-    db.doc('panel/virales').onSnapshot(s => { S.virales = lista(s); pintaTabla(); pintaCuentas(); }, () => {});
+    db.doc('panel/virales').onSnapshot(s => { S.virales = lista(s); pintaTabla(); pintaCuentas(); pintaBorrarComp(); }, () => {});
     db.doc('panel/perfil').onSnapshot(s => { S.perfil = s.exists ? (s.data() || {}) : {}; pintaPerfil(); }, () => {});
-    db.doc('panel/cuentas').onSnapshot(s => { S.cuentas = lista(s); pintaCuentas(); }, () => {});
+    db.doc('panel/cuentas').onSnapshot(s => { S.cuentas = lista(s); pintaCuentas(); pintaBorrarComp(); }, () => {});
     db.doc('panel/informe').onSnapshot(s => { S.informe = s.exists ? (s.data() || {}) : {}; pintaInforme(); }, () => {});
   });
 }
