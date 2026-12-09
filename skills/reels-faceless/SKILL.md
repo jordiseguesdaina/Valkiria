@@ -101,7 +101,7 @@ Mira el estilo:
 - si trae `musica_propia`, descárgala del panel y reconstrúyela con `del_panel.py` (lo explica la skill `panel`); esa es la música;
 - si no, y trae `musica_pista` (la canción concreta que eligió en la librería del panel: `id`, `nombre`, `categoria`), baja esa: `python3 <scripts>/musica.py <categoria> faceless/<nombre>/musica.mp3 --pista <id>`;
 - si no, y `musica_auto` es verdadero (o no hay estilo), baja una del estilo que eligió: `python3 <scripts>/musica.py <musica_estilo> faceless/<nombre>/musica.mp3`. Los estilos son `motivacional`, `epica`, `tranquila`, `alegre`, `energica`, `emotiva`, `corporativa`, `lofi`, `misterio`, `cinematografica` y `jazz` (por defecto `motivacional`). Con `--lista` ves lo que hay y con `--numero N` eliges una. Apunta en `recursos.md` lo que imprime;
-- si `musica_auto` es falso (marcó «No añadas música de fondo» en el panel), no pongas música: la añade él al publicar.
+- si el encargo trae `musica: false` (desmarcó «Añadir música de fondo» al pedir ese vídeo; `estilo.musica_auto` llega entonces en falso), no pongas música: la añade él al publicar. Sin ese dato, se pone.
 
 El script busca primero en la librería de música del máster (canciones instrumentales de 3 minutos, las mismas que el alumno escucha en el panel; se bajan de Google Drive) y, si esa canción aún no tiene enlace o Drive no responde, usa una pista de Mixkit del mismo estilo y lo avisa: díselo al alumno si había elegido una canción concreta. Las de la librería son para los vídeos del alumno: no las repartas sueltas. Las de Mixkit son gratis para vídeos en redes, también comerciales, sin atribución. Aun así Instagram o TikTok pueden marcar cualquier música: si le pasa, que publique la versión sin música (quita `musica` del plan y vuelve a montar).
 
@@ -148,6 +148,8 @@ Escribe `faceless/<nombre>/plan.json` (rutas relativas a ese archivo):
 7. Revisa el resultado con `revisar.py` como en el apartado 7: vertical, a pantalla completa, con subtítulos y con música.
 
 ## 9. Entregar
+**Dónde se guarda el vídeo final.** En la carpeta de resultados del alumno, `estilo.salida_carpeta`: por defecto `Escritorio/Valkiria` (en Mac `~/Desktop/Valkiria`; en Windows `%USERPROFILE%\Desktop\Valkiria`, o la carpeta Escritorio de OneDrive si es la que usa). Si trae una ruta completa, esa; si trae solo un nombre, búscala en su carpeta de usuario y, si no existe, créala en el Escritorio. Créala si falta, sin preguntar. El MP4 final va ahí con un nombre claro (el del guion o el del bruto con `-editado`); lo demás (voz, planos, hojas) se queda en la carpeta de trabajo. **Nunca pises un vídeo que ya exista**: si el nombre está cogido, añade `-2`, `-3`… Nunca dejes el vídeo final en una carpeta temporal o de trabajo de la app.
+
 Entrega el MP4, di de dónde sale cada recurso y la música, y lo que no has podido comprobar (el audio no lo oyes). No publiques nada: lo sube el alumno. Si tiene Panel Valkiria, déjalo apuntado allí como explica la skill `panel` («Entregar un vídeo terminado al panel», tipo `faceless`, con el `guion_id` si venía del tablero): así lo encuentra en «Mis vídeos» y en su guion.
 
 ## Qué está probado

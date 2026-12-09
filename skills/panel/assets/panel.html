@@ -345,7 +345,7 @@ a.mini:hover { border-color: var(--fg); color: var(--fg) }
       </div>
       <div class="panel stack">
         <div class="eyebrow">Música de fondo (vídeos editados y sin cara)</div>
-        <label class="check"><input type="checkbox" id="e_musica"> No añadas música de fondo</label>
+        <p class="note" style="margin:0">La canción que suena de fondo en tus vídeos. En cada vídeo que pidas puedes desmarcar «Añadir música de fondo».</p>
         <div class="opc" id="e_mus"></div>
         <div class="stack" id="e_lib" hidden style="gap:8px">
           <p class="note" style="margin:0">Elige un estilo y, dentro, una canción concreta o «Cualquiera de este estilo».</p>
@@ -365,6 +365,12 @@ a.mini:hover { border-color: var(--fg); color: var(--fg) }
           </div>
           <div class="row"><button type="button" id="m_go">Crear canción</button><span class="note" id="m_st"></span></div>
         </div>
+      </div>
+      <div class="panel stack">
+        <div class="eyebrow">Dónde se guardan mis vídeos terminados</div>
+        <p class="note" style="margin:0">La carpeta de tu ordenador donde Claude deja cada vídeo final. Por defecto, una carpeta llamada «Valkiria» en tu Escritorio. Puedes escribir otro nombre de carpeta o una ruta completa; si no existe, Claude la crea.</p>
+        <div class="row"><input type="text" id="e_salida" aria-label="Carpeta de resultados" style="flex:1 1 260px" placeholder="Escritorio/Valkiria"><button type="button" id="e_salidaGo">Guardar</button></div>
+        <span class="note" id="e_salidaSt" role="status"></span>
       </div>
       <div class="panel stack">
         <div class="eyebrow">Mis propios vídeos de recurso</div>
@@ -459,7 +465,7 @@ a.mini:hover { border-color: var(--fg); color: var(--fg) }
     <!-- VIDEO -->
     <section data-view="video" hidden>
       <h1>Editar un vídeo</h1>
-      <p class="lead">Arrastra un vídeo que ya hayas grabado y Claude lo edita en tu ordenador: limpia la voz, corta silencios, esperas y repeticiones, pone subtítulos palabra a palabra y te enseña los cortes antes de montar. Sin títulos ni efectos.</p>
+      <p class="lead">Arrastra un vídeo que ya hayas grabado y Claude lo edita en tu ordenador: limpia la voz, corta silencios, esperas y repeticiones, pone subtítulos palabra a palabra y, si quieres, música de fondo. Sin títulos ni efectos, y sin pedirte confirmaciones.</p>
       <p class="aviso">Solo sirve para vídeos de una persona hablando a cámara. No sirve para demostraciones, planos de manos, pantallas grabadas ni vídeos sin voz.</p>
       <div class="panel stack">
         <div class="drop" id="v_drop" tabindex="0" role="button"><span id="v_dropTxt">Arrastra aquí tu vídeo o pulsa para elegirlo</span><input type="file" id="v_file" accept="video/*,.mp4,.mov,.m4v,.webm" hidden></div>
@@ -471,6 +477,7 @@ a.mini:hover { border-color: var(--fg); color: var(--fg) }
           </div>
           <p class="note" style="margin:8px 0 0">Si el vídeo está grabado en horizontal y lo pides en vertical, se recorta siguiendo tu cara de lado a lado.</p>
         </div>
+        <label class="check"><input type="checkbox" id="v_musica" checked> Añadir música de fondo <span class="note">la que has elegido en Configuración del negocio</span></label>
         <div class="bar" id="v_bar" hidden><i></i></div>
         <div class="row"><button class="go" type="button" id="v_go">Editar este vídeo</button><button type="button" id="v_chat">Prefiero pasarlo por el chat</button></div>
         <span class="note" id="v_st" role="status"></span>
@@ -504,8 +511,8 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.1.6';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
-const S = { encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
+const VERSION = '2.2.0';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const S = { opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
 const limpiaUser = s => (s || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?\s]/)[0];
@@ -641,6 +648,7 @@ const falloEnvio = e => { console.warn('Envío al chat', e); return sinClic(e) ?
 async function pedir(btn, st, datos) {
   if (!S.room) { st.textContent = 'Abre este panel en la app de escritorio de Claude, junto a un chat, para que Claude pueda encargarse.'; return false; }
   const eid = nuevoId(), data = { origen: 'panel-valkiria', encargo_id: eid, ...datos, ficha: S.ficha, estilo: estiloEncargo() };
+  if ('musica' in datos) data.estilo.musica_auto = !!datos.musica;   // la casilla «Añadir música de fondo» de ese vídeo manda
   const p = envia(data, 'send');   // lo primero, antes de cualquier espera
   const apunta = () => { if (S.db && datos.accion !== 'abrir-video') S.db.doc('encargos/' + eid).set({ titulo: String(datos.label || '').replace(/^Panel Valkiria:\s*/, ''), accion: datos.accion || '', estado: 'enviado', nota: '', creado: new Date().toISOString(), guion_id: datos.guion_id || null }).catch(() => {}); };
   btn.disabled = true; st.textContent = 'Enviando a Claude…';
@@ -669,23 +677,34 @@ function acciones(g, textoActual = () => g.texto) {
   const e = estilo(), id = 'v' + g.id.replace(/[^\w-]/g, '');
   const op = (tipo, name, value, txt, nota, on, checked) => el('label', {}, el('input', { type: tipo, name, value, disabled: !on, checked: on && checked }), el('span', {}, txt, nota ? el('small', { text: nota }) : null));
   const hayClon = !!e.voz_asset, hayCarpeta = !!(e.recursos_carpeta || '').trim(), hayEL = conectado('ElevenLabs'), hayHG = conectado('HeyGen');
+  // Lo último que se eligió para este guion: no se restablece al repintar ni al volver a pedirlo. Un guion nuevo empieza con lo de por defecto (música marcada)
+  const o = S.opc[g.id] || g.opciones || null;
+  const puede = { clonada: hayClon, libreria: true, elevenlabs: hayEL, heygen: hayHG };
+  const vozIni = o && puede[o.voz] ? o.voz : (hayClon ? 'clonada' : 'libreria');
+  const recIni = o && Array.isArray(o.rec) ? o.rec.filter(r => r !== 'propios' || hayCarpeta) : ['internet', ...(hayCarpeta ? ['propios'] : [])];
+  const musIni = o && typeof o.musica === 'boolean' ? o.musica : true;
   const voces = el('div', { class: 'opciones' },
-    op('radio', id + '-voz', 'clonada', 'Usar mi voz clonada', hayClon ? 'A partir de la grabación que subiste en Configuración del negocio. Gratis, en tu ordenador.' : 'Sube una muestra de tu voz en Configuración del negocio para activar esta opción.', hayClon, hayClon),
-    op('radio', id + '-voz', 'libreria', 'Usar la voz «' + vozMaster(e).nombre + '»', 'La que has elegido en Configuración del negocio. Gratis, en tu ordenador.', true, !hayClon),
-    op('radio', id + '-voz', 'elevenlabs', 'Usar mi voz de ElevenLabs', hayEL ? (e.elevenlabs_voz ? 'Voz: ' + e.elevenlabs_voz.nombre + '. Gasta tus créditos de ElevenLabs.' : 'Elige la voz en Configuración del negocio; si no, Claude elegirá una. Gasta tus créditos.') : 'No has conectado tu cuenta de ElevenLabs en los ajustes de Claude (Conectores).', hayEL, false),
-    op('radio', id + '-voz', 'heygen', 'Usar mi avatar de HeyGen', hayHG ? (e.heygen_avatar ? 'Avatar: ' + e.heygen_avatar.nombre + '. Gasta tus créditos de HeyGen.' : 'Elige el avatar en Configuración del negocio; si no, Claude te preguntará. Gasta tus créditos.') : 'No has conectado tu cuenta de HeyGen en los ajustes de Claude (Conectores).', hayHG, false));
+    op('radio', id + '-voz', 'clonada', 'Usar mi voz clonada', hayClon ? 'A partir de la grabación que subiste en Configuración del negocio. Gratis, en tu ordenador.' : 'Sube una muestra de tu voz en Configuración del negocio para activar esta opción.', hayClon, vozIni === 'clonada'),
+    op('radio', id + '-voz', 'libreria', 'Usar la voz «' + vozMaster(e).nombre + '»', 'La que has elegido en Configuración del negocio. Gratis, en tu ordenador.', true, vozIni === 'libreria'),
+    op('radio', id + '-voz', 'elevenlabs', 'Usar mi voz de ElevenLabs', hayEL ? (e.elevenlabs_voz ? 'Voz: ' + e.elevenlabs_voz.nombre + '. Gasta tus créditos de ElevenLabs.' : 'Elige la voz en Configuración del negocio; si no, Claude elegirá una. Gasta tus créditos.') : 'No has conectado tu cuenta de ElevenLabs en los ajustes de Claude (Conectores).', hayEL, vozIni === 'elevenlabs'),
+    op('radio', id + '-voz', 'heygen', 'Usar mi avatar de HeyGen', hayHG ? (e.heygen_avatar ? 'Avatar: ' + e.heygen_avatar.nombre + '. Gasta tus créditos de HeyGen.' : 'Elige el avatar en Configuración del negocio; si no, Claude usará el primero. Gasta tus créditos.') : 'No has conectado tu cuenta de HeyGen en los ajustes de Claude (Conectores).', hayHG, vozIni === 'heygen'));
   const recursos = el('div', { class: 'opciones' },
-    op('checkbox', id + '-rec', 'internet', 'Usar vídeos de recurso sin copyright de internet', 'Pexels o Mixkit, libres para uso comercial.', true, true),
-    op('checkbox', id + '-rec', 'propios', 'Usar mis propios vídeos y fotos', hayCarpeta ? 'De la carpeta que indicaste en Configuración del negocio: ' + e.recursos_carpeta : 'No has indicado en Configuración del negocio en qué carpeta de tu ordenador están.', hayCarpeta, hayCarpeta));
+    op('checkbox', id + '-rec', 'internet', 'Usar vídeos de recurso sin copyright de internet', 'Pexels o Mixkit, libres para uso comercial.', true, recIni.includes('internet')),
+    op('checkbox', id + '-rec', 'propios', 'Usar mis propios vídeos y fotos', hayCarpeta ? 'De la carpeta que indicaste en Configuración del negocio: ' + e.recursos_carpeta : 'No has indicado en Configuración del negocio en qué carpeta de tu ordenador están.', hayCarpeta, recIni.includes('propios')));
+  const musica = el('div', { class: 'opciones' }, op('checkbox', id + '-mus', 'si', 'Añadir música de fondo', 'La que has elegido en Configuración del negocio, muy por debajo de la voz.', true, musIni));
   const notaRec = el('p', { class: 'note', style: 'margin:0', hidden: true, text: 'Con tu avatar no hacen falta imágenes de recurso: el vídeo es él hablando.' });
   const sinCara = el('button', { class: 'go', type: 'button', text: 'Crear el vídeo sin grabarme' }), grabo = el('button', { type: 'button', text: 'Lo grabo yo' });
   const vozElegida = () => (voces.querySelector('input:checked') || {}).value || 'libreria';
-  voces.addEventListener('change', () => { const av = vozElegida() === 'heygen'; recursos.hidden = av; notaRec.hidden = !av; });
+  const elegido = () => ({ voz: vozElegida(), rec: [...recursos.querySelectorAll('input:checked')].map(x => x.value), musica: !!musica.querySelector('input:checked') });
+  const verRec = () => { const av = vozElegida() === 'heygen'; recursos.hidden = av; notaRec.hidden = !av; };
+  const recuerda = () => { S.opc[g.id] = elegido(); ls.set('opc', S.opc); };
+  for (const caja of [voces, recursos, musica]) caja.addEventListener('change', () => { verRec(); recuerda(); });
+  verRec();
   sinCara.addEventListener('click', async () => {
     const voz = vozElegida(), avatar = voz === 'heygen', rec = [...recursos.querySelectorAll('input:checked')].map(x => x.value);
     if (!avatar && !rec.length) { st.textContent = 'Marca al menos una fuente de imágenes.'; return; }
-    const d = encargoSinCara(voz, rec, e);
-    const ok = await pedir(sinCara, st, { label: 'Panel Valkiria: reel sin grabarme', ...d, guion_id: g.id, guion: textoActual() }); if (ok) st.textContent = 'Enviado. ' + TIEMPO_VIDEO; S.avisos[g.id] = st.textContent; if (ok) updGuion(g.id, { estado: 'faceless' }).catch(() => {});
+    const d = encargoSinCara(voz, rec, e), opciones = elegido(); recuerda();
+    const ok = await pedir(sinCara, st, { label: 'Panel Valkiria: reel sin grabarme', ...d, musica: opciones.musica, guion_id: g.id, guion: textoActual() }); if (ok) st.textContent = 'Enviado. ' + TIEMPO_VIDEO; S.avisos[g.id] = st.textContent; if (ok) updGuion(g.id, { estado: 'faceless', opciones }).catch(() => {});
   });
   // «Lo grabo yo» no encarga nada a Claude: solo lo apunta. El encargo sale cuando sube el vídeo en «Editar vídeo»
   grabo.addEventListener('click', () => { S.avisos[g.id] = 'Apuntado: lo grabas tú. Cuando lo tengas, súbelo en «Editar vídeo» y Claude te lo edita.'; st.textContent = S.avisos[g.id]; updGuion(g.id, { estado: 'por-grabar' }).catch(() => {}); });
@@ -693,6 +712,7 @@ function acciones(g, textoActual = () => g.texto) {
     el('b', { text: '¿Quieres que cree este vídeo sin que te grabes?' }),
     el('span', { class: 'eyebrow', text: 'Voz' }), voces,
     el('span', { class: 'eyebrow', text: 'Imágenes' }), recursos, notaRec,
+    el('span', { class: 'eyebrow', text: 'Música' }), musica,
     el('div', { class: 'row' }, sinCara, grabo), st);
 }
 
@@ -1106,7 +1126,7 @@ const AMBIENTES = [['motivacional', 'Motivacional', 'Imágenes épicas: entrenam
   ['neutro', 'Neutro', 'Imágenes del día a día que ilustran cada frase. Sin efectos.', { musica_estilo: 'tranquila' }],
   ['alegre', 'Alegre', 'Imágenes luminosas, cercanas y divertidas. Más color y más luz.', { musica_estilo: 'alegre' }]];
 const LISTAS = [['letras', 'letra_asset'], ['musicas', 'musica_asset'], ['voces', 'voz_asset']];   // archivos propios: la lista y cuál está en uso
-const estilo = () => { const e = estiloBase(); for (const [lista, activa] of LISTAS) { const l = Array.isArray(e[lista]) ? e[lista].filter(x => x && x.id) : []; if (e[activa] && e[activa].id && !l.some(x => x.id === e[activa].id)) l.unshift(e[activa]); e[lista] = l; } return e; };
+const estilo = () => { const e = estiloBase(); e.musica_auto = true; for (const [lista, activa] of LISTAS) { const l = Array.isArray(e[lista]) ? e[lista].filter(x => x && x.id) : []; if (e[activa] && e[activa].id && !l.some(x => x.id === e[activa].id)) l.unshift(e[activa]); e[lista] = l; } return e; };
 const estiloBase = () => ({ subtitulos: '#ffffff', corporativo: (S.estilo && S.estilo.acento) || '',   /* «acento» era el nombre antiguo del color corporativo */
   letra: 'Uni Sans Heavy Italic', letra_asset: null, voz_libreria: VOCES_M[0][0], voz_velocidad: 1, musica_auto: true, musica_estilo: 'motivacional', musica_pista: null, musica_asset: null, voz_asset: null, elevenlabs_voz: null, heygen_avatar: null, ambiente: 'neutro', recursos_carpeta: '', ...S.estilo });
 const VOZ_TEXTO = 'Hola, ¿qué tal? Hoy quiero contarte algo que me habría gustado saber hace muchos años. Cuando empecé mi negocio, pensaba que lo difícil era tener una buena idea. Me equivocaba. Lo difícil de verdad es levantarte cada mañana y seguir, aunque nadie te aplauda. ¿Sabes cuál fue mi primer error? Querer hacerlo todo perfecto. Grababa un vídeo, lo borraba y lo volvía a grabar. ¡Hasta quince veces! Y al final no publicaba nada. Desde entonces sigo tres reglas muy sencillas. La primera: hecho es mejor que perfecto. La segunda: habla como hablas con tu gente, sin palabras raras. Y la tercera, quizá la más importante: sé constante, llueva o haga sol.';   // unos 45 s leído con calma; el modelo usa los primeros 30
@@ -1119,10 +1139,12 @@ function suena(ruta, btn, vel) {
   a.addEventListener('ended', () => { if (sonando && sonando.a === a) { btn.textContent = '▶ Escuchar'; sonando = null; } });
   a.play().catch(() => { btn.textContent = 'No se puede reproducir aquí'; sonando = null; });
 }
+const SALIDA_DEF = 'Escritorio/Valkiria';
+const salida = e => String((e || estilo()).salida_carpeta || '').trim() || SALIDA_DEF;
 function estiloEncargo() {
   const e = estilo();
   return { subtitulos: e.subtitulos || '#ffffff', corporativo: e.corporativo, letra: e.letra, letra_archivo: e.letra_asset ? { asset_id: e.letra_asset.id, nombre: e.letra_asset.nombre } : null,
-    voz_libreria: vozMaster(e), voz_velocidad: velVoz(), ambiente: e.ambiente, recursos_carpeta: e.recursos_carpeta, musica_auto: !!e.musica_auto, musica_estilo: e.musica_estilo, musica_pista: pistaElegida(e) ? { id: pistaElegida(e).id, nombre: pistaElegida(e).nombre, categoria: pistaElegida(e).categoria } : null, musica_propia: e.musica_asset ? { asset_id: e.musica_asset.id, nombre: e.musica_asset.nombre, formato: 'json-base64' } : null,
+    voz_libreria: vozMaster(e), voz_velocidad: velVoz(), ambiente: e.ambiente, recursos_carpeta: e.recursos_carpeta, salida_carpeta: salida(e), musica_auto: true, musica_estilo: e.musica_estilo, musica_pista: pistaElegida(e) ? { id: pistaElegida(e).id, nombre: pistaElegida(e).nombre, categoria: pistaElegida(e).categoria } : null, musica_propia: e.musica_asset ? { asset_id: e.musica_asset.id, nombre: e.musica_asset.nombre, formato: 'json-base64' } : null,
     voz_propia: e.voz_asset ? { asset_id: e.voz_asset.id, nombre: e.voz_asset.nombre, formato: 'json-base64', texto: VOZ_TEXTO } : null,
     voz_elevenlabs: e.elevenlabs_voz ? { voice_id: e.elevenlabs_voz.id, nombre: e.elevenlabs_voz.nombre } : null, avatar_heygen: e.heygen_avatar ? { group_id: e.heygen_avatar.id, nombre: e.heygen_avatar.nombre, voice_id: e.heygen_avatar.voz_id || null } : null };
 }
@@ -1211,7 +1233,7 @@ function pintaEstilo() {
   for (const b of $('#e_fuentes').children) b.setAttribute('aria-selected', String(!e.letra_asset && b.dataset.f === (f || FUENTES[0])[0]));
   Object.assign($('#e_prev').style, { fontFamily: fam, fontWeight: peso });
   $('#e_ps').style.color = e.subtitulos || '#ffffff'; $('#e_pb').style.color = e.corporativo || e.subtitulos || '#ffffff'; $('#e_pb').style.fontWeight = 'inherit';
-  for (const d of $('#e_vozM').children) d.dataset.on = d.dataset.k === vozMaster(e).id ? '1' : ''; for (const d of $('#e_vel').children) d.dataset.on = Number(d.dataset.k) === velVoz() ? '1' : ''; $('#e_musica').checked = !e.musica_auto;
+  for (const d of $('#e_vozM').children) d.dataset.on = d.dataset.k === vozMaster(e).id ? '1' : ''; for (const d of $('#e_vel').children) d.dataset.on = Number(d.dataset.k) === velVoz() ? '1' : ''; $('#e_salida').value = salida(e);
   for (const d of $('#e_amb').children) d.dataset.on = d.dataset.k === e.ambiente ? '1' : '';
   for (const d of $('#e_mus').children) d.dataset.on = e.musica_auto && !e.musica_asset && d.dataset.k === e.musica_estilo ? '1' : '';
   $('#e_quitaC').hidden = !e.recursos_carpeta;
@@ -1226,7 +1248,7 @@ function pintaEstilo() {
   for (const d of $('#x_elLista').children) d.dataset.on = e.elevenlabs_voz && d.dataset.k === e.elevenlabs_voz.id ? '1' : '';
   for (const d of $('#x_hgLista').children) d.dataset.on = e.heygen_avatar && d.dataset.k === e.heygen_avatar.id ? '1' : '';
   if ($('#e_msgV').dataset.fijo !== '1') $('#e_msgV').textContent = e.voz_asset ? 'Tu voz está lista: se usará en tus vídeos.' : '';
-  if ($('#e_msgM').dataset.fijo !== '1') $('#e_msgM').textContent = !e.musica_auto ? 'Sin música de fondo en tus vídeos: la añades tú al publicar, desde Instagram o TikTok.' : e.musica_asset ? 'Suena tu canción de fondo en tus vídeos, en lugar de la automática.' : pistaElegida(e) ? `Suena «${nombreCat(pistaElegida(e).categoria)} · ${pistaElegida(e).nombre}» de fondo en tus vídeos (editados y sin cara).` : S.lib ? `Claude elegirá para cada vídeo (editado o sin cara) una canción de estilo ${nombreCat(e.musica_estilo).toLowerCase()}.` : 'Claude elegirá para cada vídeo una pista libre de derechos del estilo marcado.';
+  if ($('#e_msgM').dataset.fijo !== '1') $('#e_msgM').textContent = e.musica_asset ? 'Suena tu canción de fondo en tus vídeos, en lugar de la automática.' : pistaElegida(e) ? `Suena «${nombreCat(pistaElegida(e).categoria)} · ${pistaElegida(e).nombre}» de fondo en tus vídeos (editados y sin cara).` : S.lib ? `Claude elegirá para cada vídeo (editado o sin cara) una canción de estilo ${nombreCat(e.musica_estilo).toLowerCase()}.` : 'Claude elegirá para cada vídeo una pista libre de derechos del estilo marcado.';
 }
 async function guardaEstilo(patch) {
   S.estilo = { ...estilo(), ...patch }; ls.set('estilo', S.estilo); $('#e_msgF').dataset.fijo = $('#e_msgM').dataset.fijo = $('#e_msgV').dataset.fijo = $('#e_msgC').dataset.fijo = ''; pintaEstilo(); pintaTablero();
@@ -1344,7 +1366,7 @@ $('#e_dropC').addEventListener('drop', e => {
 });
 $('#e_amb').append(...AMBIENTES.map(([k, nombre, desc, extra]) => el('div', { 'data-k': k }, el('b', { text: nombre }), el('span', { text: desc }), el('button', { class: 'mini', type: 'button', text: 'Elegir', onclick: () => guardaEstilo({ ambiente: k, ...extra }) }))));
 $('#e_mus').append(...MUSICAS.map(([k, nombre, desc]) => { const oir = el('button', { class: 'mini', type: 'button', text: '▶ Escuchar' }); oir.addEventListener('click', () => suena(`musica/${k}.mp3`, oir)); return el('div', { 'data-k': k }, el('b', { text: nombre }), el('span', { text: desc }), el('div', { class: 'row' }, oir, el('button', { class: 'mini', type: 'button', text: 'Elegir', onclick: () => guardaEstilo({ musica_estilo: k, musica_auto: true, musica_asset: null }) }))); }));
-$('#e_musica').addEventListener('change', e => guardaEstilo({ musica_auto: !e.target.checked }));
+$('#e_salidaGo').addEventListener('click', async () => { const v = $('#e_salida').value.trim(); await guardaEstilo({ salida_carpeta: v === SALIDA_DEF ? '' : v }); $('#e_salidaSt').textContent = 'Guardada. Los próximos vídeos irán a «' + salida() + '».'; });
 $('#m_estilo').append(...MUSICAS.map(([k, nombre]) => el('option', { value: k, text: nombre })));
 $('#m_go').addEventListener('click', async () => {
   const st = $('#m_st'), estiloM = $('#m_estilo').value, desc = $('#m_desc').value.trim();
@@ -1355,6 +1377,11 @@ $('#m_go').addEventListener('click', async () => {
 /* ---------- editar un vídeo ---------- */
 let vFile = null;
 const vFmt = () => (document.querySelector('input[name=v_fmt]:checked') || {}).value || 'vertical';
+const vMus = () => $('#v_musica').checked;
+{ const v = ls.get('v_opc', null);   // el formato y la música de la última vez
+  if (v) { const r = document.querySelector('input[name=v_fmt][value="' + (v.formato === 'horizontal' ? 'horizontal' : 'vertical') + '"]'); if (r) r.checked = true; $('#v_musica').checked = v.musica !== false; }
+  const guarda = () => ls.set('v_opc', { formato: vFmt(), musica: vMus() });
+  document.querySelectorAll('input[name=v_fmt]').forEach(r => r.addEventListener('change', guarda)); $('#v_musica').addEventListener('change', guarda); }
 const peso = n => n >= MB ? (n / MB).toFixed(n >= 100 * MB ? 0 : 1).replace('.', ',') + ' MB' : Math.ceil(n / 1024) + ' KB';
 zona($('#v_drop'), $('#v_file'), file => {
   if (!/^video\//.test(file.type) && !/\.(mp4|mov|m4v|webm)$/i.test(file.name)) { $('#v_st').textContent = 'Eso no es un vídeo. Sirven mp4, mov y webm.'; return; }
@@ -1376,7 +1403,7 @@ async function subeVideo(file, avance) {
   S.video = { ids, nombre: file.name }; if (S.db) await S.db.doc('panel/video').set(S.video).catch(() => {});
   return { nombre: file.name, bytes: file.size, modo: directo ? 'directo' : 'trozos-json-base64', assets: ids };
 }
-const porChat = () => pedir($('#v_chat'), $('#v_st'), { label: 'Panel Valkiria: Editar un vídeo', accion: 'editar-reel', skill: 'editor-reels', formato: vFmt(), peticion: `Quiero que edites un vídeo de una persona hablando a cámara con la skill editor-reels, en formato ${vFmt()}. Te lo arrastro ahora a este chat.` });
+const porChat = () => pedir($('#v_chat'), $('#v_st'), { label: 'Panel Valkiria: Editar un vídeo', accion: 'editar-reel', skill: 'editor-reels', formato: vFmt(), musica: vMus(), peticion: `Quiero que edites un vídeo de una persona hablando a cámara con la skill editor-reels, en formato ${vFmt()}. Te lo arrastro ahora a este chat.` });
 $('#v_chat').addEventListener('click', porChat);
 $('#v_go').addEventListener('click', async () => {
   const st = $('#v_st'), bar = $('#v_bar'), b = $('#v_go');
@@ -1386,7 +1413,7 @@ $('#v_go').addEventListener('click', async () => {
   try {
     const video = await subeVideo(vFile, f => { bar.firstElementChild.style.width = Math.round(f * 100) + '%'; });
     bar.hidden = true;
-    await pedir(b, st, { label: 'Panel Valkiria: Editar un vídeo', accion: 'editar-reel', skill: 'editor-reels', formato: vFmt(), video, peticion: `Edita con la skill editor-reels el vídeo que he subido al panel (${video.nombre}), en formato ${vFmt()}. Descárgalo de los archivos del panel: sus identificadores van en video.assets.` });
+    await pedir(b, st, { label: 'Panel Valkiria: Editar un vídeo', accion: 'editar-reel', skill: 'editor-reels', formato: vFmt(), musica: vMus(), video, peticion: `Edita con la skill editor-reels el vídeo que he subido al panel (${video.nombre}), en formato ${vFmt()}. Descárgalo de los archivos del panel: sus identificadores van en video.assets.` });
   } catch (e) {
     bar.hidden = true;
     st.textContent = (e && e.code === 'enorme' ? 'Ese vídeo pesa más de 600 MB y no cabe en el panel.' : e && e.code === 'sin_subida' ? 'Desde aquí no se pueden subir archivos.' : 'No he podido subirlo: ' + errSubida(e)) + ' Pulsa «Prefiero pasarlo por el chat» y arrástralo allí.';
@@ -1438,7 +1465,7 @@ async function buscarActualizacion(auto) {
 $('#verBtn').addEventListener('click', () => buscarActualizacion(false));
 
 /* ---------- arranque ---------- */
-S.ficha = ls.get('ficha', {}); S.chat = ls.get('chat', []); S.estilo = ls.get('estilo', {}); S.guiones = ls.get('guiones', []); 
+S.ficha = ls.get('ficha', {}); S.opc = ls.get('opc', {}) || {}; S.chat = ls.get('chat', []); S.estilo = ls.get('estilo', {}); S.guiones = ls.get('guiones', []); 
 ir(); pintaFicha(); pintaEstilo(); pintaTablero(); pintaVideos(); pintaCuentas(); pintaTabla(); pintaInforme(); pintaChat(); pintaEstado();
 fetch('musica/catalogo.json').then(r => r.ok ? r.json() : null).then(c => {
   if (!c || !Array.isArray(c.pistas) || !c.pistas.length || !Array.isArray(c.categorias)) return;
