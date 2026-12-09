@@ -89,6 +89,9 @@ button:disabled { opacity: .5; cursor: default }
 .chat { display: flex; flex-direction: column; gap: 10px; min-height: 180px; max-height: 58vh; overflow-y: auto; padding: 4px 2px 8px }
 .chatbar { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px }
 .chatbar textarea { flex: 1; min-height: 44px; max-height: 160px; resize: none }
+.chat .fila { display: flex; align-items: flex-end; gap: 8px; align-self: flex-start; max-width: 100% }
+.chat .fila .cara { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: none; border: 1px solid var(--line) }
+.chat .fila .msg { min-width: 0 }
 .msg { padding: 10px 14px; border-radius: 10px; max-width: 72ch; white-space: pre-wrap; overflow-wrap: anywhere }
 .msg.yo { background: var(--fg); color: var(--bg); align-self: flex-end }
 .msg a { color: inherit; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere }
@@ -501,7 +504,7 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.1.1';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const VERSION = '2.1.2';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
 const S = { encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
@@ -884,9 +887,13 @@ function conEnlaces(caja, texto) {                      // el texto tal cual, y 
   }
   caja.replaceChildren(...nodos); return caja;
 }
+function deVal(burbuja) {                                // la burbuja de Valkiria, con su cara delante
+  const cara = document.createElement('img'); cara.className = 'cara'; cara.alt = ''; cara.src = document.querySelector('.brand .cara').src;
+  const fila = document.createElement('div'); fila.className = 'fila'; fila.append(cara, burbuja); return fila;
+}
 function pintaChat() {
   const c = $('#d_chat');
-  c.replaceChildren(el('div', { class: 'msg val', text: SALUDO() }), ...S.chat.map(m => conEnlaces(el('div', { class: 'msg ' + (m.role === 'user' ? 'yo' : 'val') }), m.content)));
+  c.replaceChildren(deVal(el('div', { class: 'msg val', text: SALUDO() })), ...S.chat.map(m => { const b = conEnlaces(el('div', { class: 'msg ' + (m.role === 'user' ? 'yo' : 'val') }), m.content); return m.role === 'user' ? b : deVal(b); }));
   c.scrollTop = c.scrollHeight;
 }
 function guardaChat() { S.chat = S.chat.slice(-60); ls.set('chat', S.chat); if (S.db) S.db.doc('panel/chat').set({ mensajes: S.chat, actualizado: Date.now() }).catch(() => {}); }
@@ -897,7 +904,7 @@ $('#d_form').addEventListener('submit', e => { e.preventDefault(); conBoton($('#
   const q = $('#d_q').value.trim(); if (!q) return;
   const base = extra => `${VOZ_CHAT}\n\n${fichaTxt()}\n\nÍNDICE DE CLASES:\n${S.data.clases || ''}\n\nENLACES:\n${S.data.enlaces || ''}\n\nSOPORTE:\n${S.data.soporte || ''}${extra}`;
   S.chat.push({ role: 'user', content: q }); $('#d_q').value = ''; $('#d_q').style.height = 'auto'; pintaChat();
-  const burbuja = el('div', { class: 'msg val', text: 'Escribiendo…' }); $('#d_chat').append(burbuja); $('#d_chat').scrollTop = $('#d_chat').scrollHeight;
+  const burbuja = el('div', { class: 'msg val', text: 'Escribiendo…' }); $('#d_chat').append(deVal(burbuja)); $('#d_chat').scrollTop = $('#d_chat').scrollHeight;
   // lo último de la conversación (empezando por un mensaje del alumno), con las instrucciones delante del primero
   let h = S.chat.slice(-24); while (h.length && h[0].role !== 'user') h = h.slice(1);
   const conv = extra => [{ role: 'user', content: base(extra) + '\n\nEmpieza la conversación. Tú ya le has saludado con: «' + SALUDO() + '»\n\nMensaje del alumno:\n' + h[0].content }, ...h.slice(1)];
