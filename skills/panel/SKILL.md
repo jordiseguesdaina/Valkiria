@@ -28,9 +28,9 @@ El panel es un artefacto que se publica en la cuenta del propio alumno, para que
    - no tiene que copiar ni pegar nada: elige con botones y tú haces el trabajo en el chat.
 
 ## Buscar actualización (encargo `buscar-actualizacion`)
-El alumno ha pulsado «Buscar actualización». **Solo se mira; no se instala ni se publica nada.**
+El alumno ha pulsado «Buscar actualización». **Solo se mira; no se instala ni se publica nada.** No le preguntes después si quiere instalarla: para eso tiene el botón del panel. Si el encargo trae `encargo_id`, ciérralo (`listo`) al acabar, como explica la skill `valkiria`.
 1. Refresca el catálogo: `claude plugin marketplace update valkiria` (esto no instala nada). Si no hay red o falla, dilo y para.
-2. Lee la versión disponible: el campo `version` de `~/.claude/plugins/marketplaces/valkiria/.claude-plugin/plugin.json` (en Windows, `%USERPROFILE%\\.claude\\plugins\\marketplaces\\...`).
+2. Lee la versión disponible **en el catálogo de este ordenador, nunca en internet** (ni `raw.githubusercontent.com` ni la web de GitHub: tardan minutos en actualizarse y dan versiones viejas): el campo `version` de `.claude-plugin/plugin.json` dentro de la carpeta que da `claude plugin marketplace list --json` en `installLocation`, normalmente `~/.claude/plugins/marketplaces/valkiria/.claude-plugin/plugin.json` (en Windows, `%USERPROFILE%\\.claude\\plugins\\marketplaces\\...`).
 3. Mira también qué versión del plugin hay instalada en este ordenador (`claude plugin list`, línea de `valkiria@valkiria`).
 4. Apúntalo en el panel: escribe el documento `version` de la colección `panel` (herramienta ArtifactData, `set`) con `{"disponible": "<versión del catálogo>", "plugin": "<versión instalada del plugin>", "comprobado": "<fecha ISO>"}`. El panel la compara con la suya y, si es más nueva, enseña el botón «Instalar la versión X».
 5. Para el alumno Valkiria es una sola cosa con un solo número de versión: no le hables de «plugin» y «panel» por separado. Contesta en una frase: «Hay una versión nueva, la X (tienes la Y). Para instalarla, pulsa «Instalar la versión X» en el panel» o «Tienes la última versión (X)». No ejecutes `claude plugin update` ni publiques el panel.

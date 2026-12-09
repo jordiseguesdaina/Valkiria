@@ -511,7 +511,7 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.3.3';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const VERSION = '2.3.4';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
 const S = { version: null, opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
@@ -1019,6 +1019,7 @@ function pintaActividad() {
   // Un encargo se da por hecho cuando llega su resultado, aunque Claude no lo haya cerrado: el vídeo pedido ya está en el panel, o era una comprobación corta
   const t = x => Date.parse(x.creado || 0), tipoDe = { 'reel-faceless': 'faceless', 'editar-reel': 'editado' };
   const hecho = x => (tipoDe[x.accion] && S.videos.some(v => v.tipo === tipoDe[x.accion] && (!x.guion_id || v.guion_id === x.guion_id) && Date.parse(v.creado || 0) > t(x) - 60000))
+    || (x.accion === 'buscar-actualizacion' && S.version && Date.parse(S.version.comprobado || 0) > t(x) - 60000)
     || (['actualizar-panel', 'buscar-actualizacion', 'abrir-video'].includes(x.accion) && ahora - t(x) > 3 * 60000);
   for (const x of lista) if ((x.estado === 'enviado' || x.estado === 'en-marcha') && hecho(x)) { x.estado = 'listo'; if (S.db && !cerrados.has(x.id)) { cerrados.add(x.id); S.db.doc('encargos/' + x.id).update({ estado: 'listo', actualizado: new Date().toISOString() }).catch(() => {}); } }
   const vivos = lista.filter(x => (x.estado === 'en-marcha' && ahora - Date.parse(x.actualizado || x.creado || 0) < 45 * 60000) || (x.estado === 'enviado' && ahora - t(x) < 20 * 60000));
@@ -1497,7 +1498,7 @@ function pintaVersion() {
 $('#verBtn').addEventListener('click', async () => {
   const st = $('#verSt'), b = $('#verBtn'); st.dataset.fijo = '1';
   if (!S.room) { st.textContent = 'Abre el panel en la app de escritorio de Claude, junto a un chat, para buscar actualizaciones.'; return; }
-  const ok = await pedir(b, st, { label: 'Panel Valkiria: buscar actualización', accion: 'buscar-actualizacion', skill: 'panel', version: VERSION, peticion: `Mira si hay una versión del plugin valkiria más nueva que la que tengo instalada (${VERSION}) y apúntala en mi panel. NO instales ni publiques nada: solo dime cuál hay.` });
+  const ok = await pedir(b, st, { label: 'Panel Valkiria: buscar actualización', accion: 'buscar-actualizacion', skill: 'panel', version: VERSION, peticion: `Mira si hay una versión de Valkiria más nueva que la que tengo instalada (${VERSION}). Hazlo exactamente así: 1) ejecuta «claude plugin marketplace update valkiria»; 2) lee el campo version del archivo .claude-plugin/plugin.json dentro de la carpeta del catálogo (la que da «claude plugin marketplace list --json» en installLocation; normalmente ~/.claude/plugins/marketplaces/valkiria). No la busques en internet ni en raw.githubusercontent.com: ahí tarda minutos en actualizarse y da versiones viejas; 3) escribe en mi panel el documento «version» de la colección «panel» con disponible (esa versión), plugin (la que dice «claude plugin list» para valkiria@valkiria) y comprobado (fecha y hora ISO de ahora); 4) marca este encargo como listo. NO instales ni publiques nada y no me preguntes si quiero instalarla: para eso está el botón del panel.` });
   if (ok) st.textContent = 'Buscando… Claude lo está mirando en el chat y el resultado aparecerá aquí.';
 });
 $('#verInst').addEventListener('click', async () => {
@@ -1527,7 +1528,7 @@ if (C && C.use) {
     db.doc('panel/chat').get().then(d => { const m = d && d.exists && (d.data() || {}).mensajes; if (Array.isArray(m) && m.length && !S.chat.length) { S.chat = m; pintaChat(); } }).catch(() => {});
     db.doc('panel/ficha').onSnapshot(s => { if (s.exists) { S.ficha = s.data() || {}; ls.set('ficha', S.ficha); pintaFicha(); } }, () => {});
     db.collection('guiones').onSnapshot(q => { S.guiones = q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.creado).localeCompare(String(a.creado))); pintaTablero(); }, () => {});
-    db.doc('panel/version').onSnapshot(d => { S.version = d.exists ? (d.data() || {}) : null; $('#verSt').dataset.fijo = ''; pintaVersion(); }, () => {});
+    db.doc('panel/version').onSnapshot(d => { S.version = d.exists ? (d.data() || {}) : null; $('#verSt').dataset.fijo = ''; pintaVersion(); pintaActividad(); }, () => {});
     db.doc('panel/estilo').onSnapshot(s => { if (s.exists) { S.estilo = s.data() || {}; ls.set('estilo', S.estilo); pintaEstilo(); pintaTablero(); } }, () => {});
     db.collection('encargos').onSnapshot(q => { S.encargos = q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.creado).localeCompare(String(a.creado))); pintaActividad(); }, () => {});
     db.doc('panel/video').onSnapshot(s => { S.video = s.exists ? s.data() : null; }, () => {});
