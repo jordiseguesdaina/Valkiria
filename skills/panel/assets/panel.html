@@ -368,8 +368,10 @@ a.mini:hover { border-color: var(--fg); color: var(--fg) }
       </div>
       <div class="panel stack">
         <div class="eyebrow">Dónde se guardan mis vídeos terminados</div>
-        <p class="note" style="margin:0">La carpeta de tu ordenador donde Claude deja cada vídeo final. Por defecto, una carpeta llamada «Valkiria» en tu Escritorio. Puedes escribir otro nombre de carpeta o una ruta completa; si no existe, Claude la crea.</p>
+        <p class="note" style="margin:0">La carpeta de tu ordenador donde Claude deja cada vídeo final. Por defecto, una carpeta llamada «Valkiria» en tu Escritorio. Si la carpeta no existe, Claude la crea la primera vez que haga falta.</p>
+        <div class="row"><button class="go" type="button" id="e_salidaElegir">Elegir carpeta</button><button type="button" id="e_salidaDef">Usar «Valkiria» del Escritorio</button><input type="file" id="e_salidaFile" webkitdirectory directory multiple hidden></div>
         <div class="row"><input type="text" id="e_salida" aria-label="Carpeta de resultados" style="flex:1 1 260px" placeholder="Escritorio/Valkiria"><button type="button" id="e_salidaGo">Guardar</button></div>
+        <p class="note" style="margin:0">También puedes escribir aquí un nombre de carpeta o una ruta completa y pulsar Guardar.</p>
         <span class="note" id="e_salidaSt" role="status"></span>
       </div>
       <div class="panel stack">
@@ -511,7 +513,7 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.3.4';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const VERSION = '2.3.5';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
 const S = { version: null, opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
@@ -1380,6 +1382,21 @@ $('#e_dropC').addEventListener('drop', e => {
 });
 $('#e_amb').append(...AMBIENTES.map(([k, nombre, desc, extra]) => el('div', { 'data-k': k }, el('b', { text: nombre }), el('span', { text: desc }), el('button', { class: 'mini', type: 'button', text: 'Elegir', onclick: () => guardaEstilo({ ambiente: k, ...extra }) }))));
 $('#e_mus').append(...MUSICAS.map(([k, nombre, desc]) => { const oir = el('button', { class: 'mini', type: 'button', text: '▶ Escuchar' }); oir.addEventListener('click', () => suena(`musica/${k}.mp3`, oir)); return el('div', { 'data-k': k }, el('b', { text: nombre }), el('span', { text: desc }), el('div', { class: 'row' }, oir, el('button', { class: 'mini', type: 'button', text: 'Elegir', onclick: () => guardaEstilo({ musica_estilo: k, musica_auto: true, musica_asset: null }) }))); }));
+// Elegir la carpeta con el selector del sistema. El navegador solo da el NOMBRE de la carpeta, no su ruta: Claude la busca por ese nombre
+async function salidaElegida(nombre) {
+  if (!nombre) { $('#e_salidaSt').textContent = 'No he podido leer el nombre de esa carpeta (pasa si está vacía). Escríbelo abajo y pulsa Guardar.'; return; }
+  await guardaEstilo({ salida_carpeta: nombre });
+  $('#e_salidaSt').textContent = 'Carpeta elegida: «' + nombre + '». Claude la busca en tu ordenador por ese nombre; si no la encuentra, la crea en tu Escritorio.';
+}
+$('#e_salidaElegir').addEventListener('click', async () => {
+  if (window.showDirectoryPicker) {
+    try { const h = await window.showDirectoryPicker({ mode: 'read' }); return salidaElegida(h && h.name); }
+    catch (e) { if (e && e.name === 'AbortError') return; }      // cancelado: nada. Si aquí no está permitido, se prueba la otra forma
+  }
+  $('#e_salidaFile').click();
+});
+$('#e_salidaFile').addEventListener('change', () => { const f = $('#e_salidaFile').files[0], rel = f && f.webkitRelativePath; salidaElegida(rel ? rel.split('/')[0] : ''); $('#e_salidaFile').value = ''; });
+$('#e_salidaDef').addEventListener('click', async () => { await guardaEstilo({ salida_carpeta: '' }); $('#e_salidaSt').textContent = 'Los vídeos irán a la carpeta «Valkiria» de tu Escritorio. Claude la crea si no existe.'; });
 $('#e_salidaGo').addEventListener('click', async () => { const v = $('#e_salida').value.trim(); await guardaEstilo({ salida_carpeta: v === SALIDA_DEF ? '' : v }); $('#e_salidaSt').textContent = 'Guardada. Los próximos vídeos irán a «' + salida() + '».'; });
 $('#m_estilo').append(...MUSICAS.map(([k, nombre]) => el('option', { value: k, text: nombre })));
 $('#m_go').addEventListener('click', async () => {
