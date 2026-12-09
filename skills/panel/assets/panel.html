@@ -511,7 +511,7 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.3.1';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const VERSION = '2.3.2';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
 const S = { version: null, opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
@@ -1464,11 +1464,14 @@ $('#verTxt').textContent = 'Versión instalada: ' + VERSION + '.';
 // Buscar no instala nada: Claude mira qué versión hay y la apunta en el panel. Instalar es otro botón, que el alumno pulsa si quiere.
 const mayor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function pintaVersion() {
-  const v = S.version || {}, st = $('#verSt'), inst = $('#verInst'), hay = v.disponible && mayor(v.disponible, VERSION);
-  inst.hidden = !hay; if (hay) inst.textContent = 'Instalar la versión ' + v.disponible;
+  // El plugin (lo que hace Claude) y el panel son una sola cosa con un solo número: si uno de los dos se ha quedado atrás, también hay que instalar
+  const v = S.version || {}, st = $('#verSt'), inst = $('#verInst');
+  const nueva = v.disponible && mayor(v.disponible, VERSION), descuadre = !nueva && v.disponible && v.plugin && v.plugin !== VERSION, hay = nueva || descuadre;
+  const meta = nueva ? v.disponible : (v.plugin && mayor(v.plugin, VERSION) ? v.plugin : VERSION);
+  inst.hidden = !hay; if (hay) inst.textContent = 'Instalar la versión ' + meta;
   if (st.dataset.fijo === '1') return;
   const hora = v.comprobado ? new Date(v.comprobado).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-  st.textContent = hay ? 'Hay una versión nueva disponible: ' + v.disponible + '.' : v.disponible ? 'Tienes la última versión' + (hora ? ' (comprobado el ' + hora + ')' : '') + '.' : '';
+  st.textContent = nueva ? 'Hay una versión nueva disponible: ' + v.disponible + '.' : descuadre ? 'Una parte de Valkiria se ha quedado en otra versión. Pulsa el botón para dejarlo todo en la ' + meta + '.' : v.disponible ? 'Tienes la última versión' + (hora ? ' (comprobado el ' + hora + ')' : '') + '.' : '';
 }
 $('#verBtn').addEventListener('click', async () => {
   const st = $('#verSt'), b = $('#verBtn'); st.dataset.fijo = '1';
@@ -1477,8 +1480,8 @@ $('#verBtn').addEventListener('click', async () => {
   if (ok) st.textContent = 'Buscando… Claude lo está mirando en el chat y el resultado aparecerá aquí.';
 });
 $('#verInst').addEventListener('click', async () => {
-  const st = $('#verSt'), b = $('#verInst'), v = (S.version || {}).disponible; st.dataset.fijo = '1';
-  const ok = await pedir(b, st, { label: 'Panel Valkiria: instalar actualización', accion: 'actualizar-panel', skill: 'panel', version: VERSION, instalar: v, confirmado: true, peticion: `Instala la versión ${v} del plugin valkiria y publica el panel nuevo sobre este mismo panel, conservando mis datos. Tengo la ${VERSION}. Ya lo he confirmado en el panel: no me preguntes.` });
+  const st = $('#verSt'), b = $('#verInst'), v = b.textContent.replace('Instalar la versión ', ''); st.dataset.fijo = '1';
+  const ok = await pedir(b, st, { label: 'Panel Valkiria: instalar actualización', accion: 'actualizar-panel', skill: 'panel', version: VERSION, instalar: v, confirmado: true, peticion: `Deja Valkiria entera en la versión ${v}: el plugin y mi panel, los dos a la vez y en el mismo número, conservando mis datos. Mi panel está en la ${VERSION}. Ya lo he confirmado en el panel: no me preguntes.` });
   if (ok) st.textContent = 'Instalando la versión ' + v + '… Cuando Claude termine, recarga el panel.';
 });
 
