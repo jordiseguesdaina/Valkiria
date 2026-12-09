@@ -8,15 +8,18 @@ Hace tres cosas: limpiar la voz, cortar y subtitular. No pongas zooms, acercamie
 
 Todo se hace en este ordenador, con herramientas gratuitas. No subas el vídeo ni el audio a ningún servicio.
 
+## Sin confirmaciones: el trabajo se hace del tirón
+Cuando el alumno encarga un vídeo (desde el panel o por el chat), hazlo entero sin parar a preguntar. No pidas visto bueno del storyboard, de la lista de cortes ni de los fotogramas de muestra; no avises de que ElevenLabs o HeyGen gastan créditos ni pidas permiso para generar; no pidas permiso para instalar lo que falte. Las hojas y listas las revisas tú, corriges lo que veas y sigues. Si falta un dato, elige la opción por defecto y dilo al entregar. Solo te paras si de verdad no puedes seguir: falta un archivo o un conector, o el alumno tiene que iniciar sesión. Al entregar cuenta en dos líneas lo que has decidido por él.
+
 ## Cuando el encargo llega del Panel Valkiria
 - Habla con el alumno en el tono de la skill `valkiria`: cada paso en una frase, sin jerga. Trabaja en una subcarpeta `edicion/` junto al vídeo. «La carpeta de esta skill» es donde está este SKILL.md.
 - **El vídeo.** Si el encargo trae `video`, descárgalo del panel como explica la skill `panel` (apartado «Estilo de vídeo y archivos que sube al panel»); si viene en trozos, reconstrúyelo con `python3 <carpeta de esta skill>/scripts/del_panel.py`. Si no viene, el alumno lo arrastra al chat.
-- **El formato.** `vertical` (1080×1920, por defecto) u `horizontal` (1920×1080): el que venga en el encargo, o pregúntalo. En horizontal no hay seguimiento de cara ni recorte: el bruto va entero a 1920×1080, y los subtítulos siguen las mismas reglas de abajo con el tamaño a escala (54 px sobre 1080 de alto, centro del texto hacia el 72 %).
+- **El formato.** `vertical` (1080×1920, por defecto) u `horizontal` (1920×1080): el que venga en el encargo; si no viene, vertical. En horizontal no hay seguimiento de cara ni recorte: el bruto va entero a 1920×1080, y los subtítulos siguen las mismas reglas de abajo con el tamaño a escala (54 px sobre 1080 de alto, centro del texto hacia el 72 %).
 - **La letra.** Si el `estilo` del encargo trae `letra_archivo`, descárgalo del panel y usa esa letra para los subtítulos; si trae una `letra` de la lista, está en `assets/fonts/` de esta skill. Sin estilo, Arial Bold como dice el paso 8. Los subtítulos van en el color `subtitulos` del estilo (blanco si no lo trae) y no hay título. El color `corporativo` solo se usa si en el vídeo se dice una llamada a la acción, y solo en ella: la palabra clave que se anuncia («comenta GUÍA») o la frase de la llamada («visita mi perfil»). Ninguna otra palabra se destaca.
 - Solo sirve para vídeos de una persona hablando a cámara. No sirve para demostraciones, planos de manos, pantallas grabadas ni vídeos sin voz: si es de esos, dilo antes de empezar.
 - Al entregar, no publiques nada: lo sube el alumno, y anímale a subirlo hoy. Si tiene Panel Valkiria, deja el vídeo apuntado allí como explica la skill `panel` («Entregar un vídeo terminado al panel», tipo `editado`, con el `guion_id` si el encargo lo traía): así lo encuentra en «Mis vídeos» y, si venía de un guion, en su tarjeta del tablero.
 
-1. Comprueba que hay ffmpeg, whisper.cpp (`whisper-cli` con el modelo `ggml-small.bin`) y Python con Pillow. Para brutos horizontales hacen falta además `opencv-python-headless` y numpy, y el modelo de caras YuNet (`face_detection_yunet_2023mar.onnx`, 230 KB, del repositorio oficial `opencv/opencv_zoo`). Si falta algo, pide permiso e instálalo.
+1. Comprueba que hay ffmpeg, whisper.cpp (`whisper-cli` con el modelo `ggml-small.bin`) y Python con Pillow. Para brutos horizontales hacen falta además `opencv-python-headless` y numpy, y el modelo de caras YuNet (`face_detection_yunet_2023mar.onnx`, 230 KB, del repositorio oficial `opencv/opencv_zoo`). Si falta algo, instálalo sin preguntar.
 
 2. Elige el micro y deja la voz en mono dual:
    - mira cuántas pistas y canales de audio trae el vídeo (`ffprobe -select_streams a -show_entries stream=index,channels,channel_layout`);
@@ -27,7 +30,7 @@ Todo se hace en este ordenador, con herramientas gratuitas. No subas el vídeo n
    - dime qué canal has elegido y por cuánta diferencia.
 
 3. Limpia la voz para que se acerque a un audio de estudio. Hazlo sobre el canal elegido entero, antes de cortar:
-   - **Ruido, con DeepFilterNet** (gratuito, licencia MIT/Apache, funciona sin conexión). Si no existe `deep-filter`, pide permiso y descarga el binario de tu sistema desde `https://github.com/Rikorose/DeepFilterNet/releases` (versión 0.5.6):
+   - **Ruido, con DeepFilterNet** (gratuito, licencia MIT/Apache, funciona sin conexión). Si no existe `deep-filter`, descarga el binario de tu sistema desde `https://github.com/Rikorose/DeepFilterNet/releases` (versión 0.5.6):
      - Mac con Apple Silicon: `deep-filter-0.5.6-aarch64-apple-darwin`
      - Mac con Intel: `deep-filter-0.5.6-x86_64-apple-darwin`
      - Linux: `deep-filter-0.5.6-x86_64-unknown-linux-musl`
@@ -57,11 +60,11 @@ Todo se hace en este ordenador, con herramientas gratuitas. No subas el vídeo n
    - Corrige a mano los nombres propios y las palabras mal escritas (tildes incluidas).
 
 5. Decide los cortes:
-   - de cada frase, la última toma completa. Si una frase se repite y parece hecho a propósito para dar énfasis, pregúntame antes de quitarla;
+   - de cada frase, la última toma completa. Si una frase se repite y parece hecho a propósito para dar énfasis, déjala y dilo al entregar;
    - fuera los arranques fallidos, las frases repetidas y las muletillas;
    - fuera el silencio del principio y el del final;
    - **pausas: hay que distinguir la pausa voluntaria (se calla para dar peso a la idea) de la técnica (espera: busca el texto, mira el ordenador, se recoloca).** La voluntaria se deja; la técnica se corta a 0,3 s. **En la duda, se corta**: es preferible quitar una pausa reflexiva a dejar una espera, que se nota mucho más. Se decide por el **lenguaje no verbal**, no por la duración ni por la puntuación:
-     - mide en todo el bruto, a unos 12 fotogramas por segundo, la malla facial de MediaPipe (`FaceLandmarker` con `output_face_blendshapes` y `output_facial_transformation_matrixes`; modelo `face_landmarker.task`, 3,7 MB, que hay que descargar de Google: pide permiso). Guarda por fotograma: mirada hacia abajo (`eyeLookDown`), hacia los lados, parpadeo, boca (`jawOpen`) y giro y cabeceo de la cabeza en grados (de la matriz de transformación);
+     - mide en todo el bruto, a unos 12 fotogramas por segundo, la malla facial de MediaPipe (`FaceLandmarker` con `output_face_blendshapes` y `output_facial_transformation_matrixes`; modelo `face_landmarker.task`, 3,7 MB, que hay que descargar de Google: descárgalo sin preguntar). Guarda por fotograma: mirada hacia abajo (`eyeLookDown`), hacia los lados, parpadeo, boca (`jawOpen`) y giro y cabeceo de la cabeza en grados (de la matriz de transformación);
      - **menos de 0,5 s**: es ritmo del habla; se queda;
      - **de 0,5 a 0,8 s**: se queda, salvo que baje la mirada 0,5 s seguidos o más (mira el teclado o el guion; un parpadeo dura menos de 0,3 s y no cuenta) o que la cara se pierda (se gira o se agacha);
      - **de 0,8 a 1,2 s**: solo se queda si la cabeza y la mirada siguen como estaban al hablar. Es técnica si: baja la mirada; la postura cambia más de unos 8° entre el medio segundo de antes y el de después (se ha ido a otra cosa y vuelve); la cabeza se aleja más de unos 9° de donde estaba al hablar; o se queda inmóvil (menos de 2° de variación durante 0,6 s) con la boca cerrada, que es la postura de quien espera;
@@ -88,20 +91,20 @@ Todo se hace en este ordenador, con herramientas gratuitas. No subas el vídeo n
    - el final de cada tramo, donde empieza el silencio; la pausa que se deja detrás va según las reglas de arriba. Nunca cortes a mitad de palabra. **Cuando lo que sigue se quita** (toma repetida, ruido, espera), el tramo acaba 0,3 s después de su última sílaba, no donde tú hayas puesto el límite del bloque: si entre la última palabra y ese límite hay respiraciones o ruidos, se quedarían 2 s de silencio antes del corte.
    Apunta cada corte con sus segundos y su motivo en `cortes.md`. Si no hay muletillas, dilo.
 
-6. Antes de montar nada, enséñame la lista de cortes (qué se quita, cuánto dura el resultado) y un fotograma de muestra con un subtítulo puesto. No montes hasta que te diga que sí.
+6. Antes de montar, repasa tú la lista de cortes (qué se quita, cuánto dura el resultado) y un fotograma de muestra con un subtítulo puesto, corrige lo que veas y monta. No pidas el visto bueno.
 
 7. Monta con ffmpeg a 1080×1920 y 30 fps:
    - pon `fps=30` antes de cortar y ajusta cada corte a un fotograma exacto (múltiplos de 1/30 s), con los mismos tiempos para vídeo y audio; si no, se desincronizan;
    - corta cada tramo por separado (`trim` / `atrim`) y únelos con `concat`; añade un fundido de audio de 8 ms en cada corte para que no haga clic;
    - respeta el giro que trae el vídeo del móvil;
    - si el bruto va a 50 fps, monta a 25 fps (la mitad exacta) en vez de a 30, y ajusta los cortes a múltiplos de 1/25 s: pasar de 50 a 30 da tirones;
-   - si el vídeo es horizontal, recórtalo a 9:16 con **seguimiento de cara** y avísame. La ventana vertical ocupa toda la altura del bruto (en 4K, 1216×2160, que se reduce a 1080×1920) y solo se mueve en horizontal. No hagas zoom: si el bruto mide menos de 1920 px de alto, dímelo antes de seguir, porque habría que ampliar y se pierde nitidez.
+   - si el vídeo es horizontal, recórtalo a 9:16 con **seguimiento de cara** y avísame. La ventana vertical ocupa toda la altura del bruto (en 4K, 1216×2160, que se reduce a 1080×1920) y solo se mueve en horizontal. No hagas zoom: si el bruto mide menos de 1920 px de alto, sigue igualmente ampliando lo justo y dilo al entregar, porque se pierde algo de nitidez.
      - **Detecta la cara** en todo el bruto con YuNet (`cv2.FaceDetectorYN`, umbral 0,5), sobre el vídeo reducido a 960×540 y 25 fps (`ffmpeg … -vf fps=25,scale=960:540 -pix_fmt rgb24 -f rawvideo -`). Apunta el centro horizontal de la cara en cada fotograma. Si hay varias caras, quédate con la más cercana a la del fotograma anterior. Si en algún fotograma no hay cara, interpola entre los vecinos y dime cuántos han sido.
      - **Trayectoria de cámara**, en este orden: mediana de 5 fotogramas (quita saltos sueltos del detector); zona muerta de 70 px del bruto 4K (la cámara no se mueve mientras la cara no se aleje más que eso de su centro, así no reacciona a gestos pequeños); suavizado gaussiano de 0,45 s (arranque y frenada suaves); y límite para que la ventana no se salga del bruto. Calcula la trayectoria **después de decidir los cortes y solo con los fotogramas que se quedan**, puestos uno detrás de otro como en el montaje: si la suavizas sobre el bruto entero, la cámara se adelanta hacia posiciones de tomas que se han quitado. La cámara sigue de forma continua a través de un corte, salvo que la cara salte más de 120 px del bruto de un lado al otro del corte: ahí empieza una trayectoria nueva, para que no haga un barrido justo después del corte.
      - **Recorte**: escribe la posición de cada fotograma en un archivo de órdenes (`<tiempo> crop x <posición>;`, una línea por fotograma) y aplícalo con `sendcmd=f=<archivo>,format=yuv444p10le,crop=<ancho>:<alto>:<x inicial>:0:exact=1,scale=1080:1920:flags=lanczos,format=yuv420p`. El paso a 4:4:4 antes de recortar es obligatorio: sin él el recorte avanza de dos en dos píxeles y los movimientos lentos tiemblan. El seguimiento va antes de cortar y antes de los subtítulos, que no se mueven.
      - Dime cuánto recorre la cámara (píxeles del bruto) y cuánto llega a separarse la cara del centro como máximo.
      - Si la cara casi no se mueve (menos de unos 150 px del bruto en todo el vídeo), no hace falta seguimiento: usa un recorte fijo centrado en la cara, con más aire delante de la cara que detrás de la cabeza.
-     - Antes de montar, enséñame fotogramas ya recortados de varios momentos (no solo uno), y en la revisión final comprueba en la hoja de un fotograma por segundo que la cara queda cerca del centro y no toca el borde en ningún momento;
+     - Antes de montar, mira tú fotogramas ya recortados de varios momentos (no solo uno), y en la revisión final comprueba en la hoja de un fotograma por segundo que la cara queda cerca del centro y no toca el borde en ningún momento;
    - quita los datos del archivo con `-map_metadata -1` (si no, el vídeo publicado lleva el GPS);
    - si es HDR de iPhone (HLG o Dolby Vision), pásalo a SDR: `zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p`.
    No cambies el color ni el tamaño del encuadre.

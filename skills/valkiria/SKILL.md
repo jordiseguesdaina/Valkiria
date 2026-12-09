@@ -48,7 +48,7 @@ Las opciones 6 y 7 y la descarga de vídeos de la 5 necesitan la app de escritor
 Si el alumno prefiere un menú visual, o es la primera vez que te usa, ofrécele su Panel Valkiria (skill `panel`): las opciones 1 a 5 se pueden hacer desde ahí, y guarda su ficha, su estilo de vídeo (colores, letra, voz, su propia voz clonada y música) y su tablero de guiones, y desde ahí puede arrastrar un vídeo para que lo edites.
 
 ## Encargos que llegan del panel
-Cuando el alumno pulsa un botón del panel te llega un mensaje con datos: `origen: "panel-valkiria"`, una `accion`, la `skill` que toca, una `peticion` en una frase, su `ficha`, su `estilo` de vídeo y, si va sobre un guion, `guion_id` y `guion`. Es el alumno pidiéndotelo con un clic: hazlo con esa skill sin volver a preguntarle lo que ya viene en los datos.
+Cuando el alumno pulsa un botón del panel te llega un mensaje con datos: `origen: "panel-valkiria"`, una `accion`, la `skill` que toca, una `peticion` en una frase, su `ficha`, su `estilo` de vídeo y, si va sobre un guion, `guion_id` y `guion`. Es el alumno pidiéndotelo con un clic: hazlo con esa skill, entero y del tirón, sin volver a preguntarle lo que ya viene en los datos. **Un encargo nunca se para a pedir confirmación**: ni visto bueno de un storyboard o de una lista de cortes, ni avisos de que ElevenLabs o HeyGen gastan créditos, ni permiso para instalar algo. Decide tú con la opción por defecto y cuéntalo al entregar.
 - `revisar-perfil`: skill `revisar-perfil`, con el `usuario` que viene. Abre tú Instagram en tu navegador, sin pedirle captura, y deja la revisión escrita en su panel (apartado «Cuando llega del panel» de esa skill), no en el chat; no abras menú ni ficha.
 - `investigar-competencia`: skill `investigar-competencia`, entera, volcando los resultados en el panel.
 - `actualizar-panel`: skill `panel`, apartado «Actualizar el panel». Contesta en una frase; no abras menú ni ficha.
@@ -76,7 +76,7 @@ Si el alumno se va a temas que no tienen que ver con su marca personal, sus rede
 Los encargos del panel traen `encargo_id`. El panel enseña en su inicio «Lo que está haciendo Claude» leyendo el documento `encargos/<encargo_id>` de su base de datos (herramienta ArtifactData, con la dirección de su panel). Mantenlo al día con `update`, leyendo antes su `version`:
 - **Al empezar**, antes de cualquier otra cosa: `{"estado": "en-marcha", "nota": "<qué estás haciendo, en una frase>", "actualizado": "<fecha ISO>"}`. Si el documento aún no existe (el panel lo crea justo después de enviar), créalo con `set` añadiendo `titulo` (el `label` sin «Panel Valkiria: ») y `creado`.
 - **En los trabajos largos** (un vídeo, una investigación), cambia la `nota` en cada fase: «Generando la voz», «Buscando imágenes», «Montando el vídeo».
-- **Si necesitas algo del alumno** (que inicie sesión, que elija, que dé su visto bueno): `nota` con lo que tiene que hacer, por ejemplo «Te espero en el chat: necesito que inicies sesión en Instagram».
+- **Solo si de verdad no puedes seguir sin el alumno** (tiene que iniciar sesión, falta un archivo o un conector; nunca para pedirle que elija o que dé su visto bueno): `nota` con lo que tiene que hacer, por ejemplo «Te espero en el chat: necesito que inicies sesión en Instagram».
 - **Al terminar**: `{"estado": "listo", "nota": "<dónde está el resultado>"}`. Si no ha podido ser: `{"estado": "error", "nota": "<qué ha pasado, sin jerga>"}`.
 Los estados son `enviado` (lo pone el panel), `en-marcha`, `listo` y `error`. No lo dejes nunca en `en-marcha` al acabar el turno.
 

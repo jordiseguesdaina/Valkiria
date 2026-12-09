@@ -12,7 +12,7 @@ Sigue el tono de la skill `valkiria`. Es el método del Módulo 3 - Clase 11 (c�
 - El nicho del alumno: en `alumno.md` o en la ficha de su panel (documento `ficha` de la colección `panel`). Si no hay, pregúntalo.
 - Un navegador que puedas manejar y en el que puedas ejecutar JavaScript, con el alumno dentro de Instagram: la búsqueda por hashtag solo funciona con sesión iniciada. Sirve la extensión Claude en Chrome o el navegador de la app de Claude. Empieza abriendo tú Instagram, sin preguntarle antes si tiene sesión. Si no la tiene, deja abierta la página de inicio de sesión, dile en una frase «Entra con tu cuenta de Instagram en la ventana que te he abierto y dime "ya"» y sigue cuando te avise; nunca escribas tú su contraseña.
 - El navegador de la app de Claude para el paso 4: la extensión de Chrome bloquea la salida de direcciones con parámetros, y sin esa dirección no se puede descargar el audio.
-- Una carpeta de trabajo, `ffmpeg` y Python 3.9 o superior con `faster-whisper` (`python3 -m pip install faster-whisper`; en Windows, `python -m pip install faster-whisper`). Si falta algo, pide permiso e instálalo. La primera transcripción descarga el modelo `small` (unos 500 MB), una sola vez.
+- Una carpeta de trabajo, `ffmpeg` y Python 3.9 o superior con `faster-whisper` (`python3 -m pip install faster-whisper`; en Windows, `python -m pip install faster-whisper`). Si falta algo, instálalo sin preguntar. La primera transcripción descarga el modelo `small` (unos 500 MB), una sola vez.
 - Solo lees: no sigas, no des a me gusta, no comentes ni mandes mensajes. Ve despacio (2-3 segundos entre páginas). Si Instagram muestra un aviso de actividad inusual o deja de cargar, para y díselo al alumno.
 
 ## 1. Encontrar las cuentas (español e inglés)

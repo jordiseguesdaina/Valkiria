@@ -10,13 +10,16 @@ Un reel faceless lleva siempre voz en off y subtítulos. No hagas reels de solo 
 
 En Windows las órdenes son las mismas cambiando `python3` por `python`. Los scripts funcionan igual en Mac y en Windows.
 
+## Sin confirmaciones: el trabajo se hace del tirón
+Cuando el alumno encarga un vídeo (desde el panel o por el chat), hazlo entero sin parar a preguntar. No pidas visto bueno del storyboard, de la lista de cortes ni de los fotogramas de muestra; no avises de que ElevenLabs o HeyGen gastan créditos ni pidas permiso para generar; no pidas permiso para instalar lo que falte. Las hojas y listas las revisas tú, corriges lo que veas y sigues. Si falta un dato, elige la opción por defecto y dilo al entregar. Solo te paras si de verdad no puedes seguir: falta un archivo o un conector, o el alumno tiene que iniciar sesión. Al entregar cuenta en dos líneas lo que has decidido por él.
+
 ## 1. Lo que hace falta
-`ffmpeg` y `ffprobe` (Mac: `brew install ffmpeg`; Windows: `winget install Gyan.FFmpeg`), Python 3.9 o superior con `faster-whisper` (`python3 -m pip install faster-whisper`; la primera transcripción descarga el modelo, unos 500 MB). Si falta algo, pide permiso e instálalo. Ojo en Mac: desde 2026 el `ffmpeg` normal de Homebrew viene sin la función de subtítulos; si un script falla con «No such filter: 'subtitles'», instala `brew install ffmpeg-full` y lanza los scripts con `PATH=/opt/homebrew/opt/ffmpeg-full/bin:$PATH` delante.
+`ffmpeg` y `ffprobe` (Mac: `brew install ffmpeg`; Windows: `winget install Gyan.FFmpeg`), Python 3.9 o superior con `faster-whisper` (`python3 -m pip install faster-whisper`; la primera transcripción descarga el modelo, unos 500 MB). Si falta algo, instálalo sin preguntar. Ojo en Mac: desde 2026 el `ffmpeg` normal de Homebrew viene sin la función de subtítulos; si un script falla con «No such filter: 'subtitles'», instala `brew install ffmpeg-full` y lanza los scripts con `PATH=/opt/homebrew/opt/ffmpeg-full/bin:$PATH` delante.
 
 ## 2. El guion, el formato y el estilo
 Parte de un guion: el que venga en el encargo del panel (`guion`), uno del tablero o uno de la skill `guiones`. El guion se dice entero: no lo acortes.
 
-Si el formato viene en el encargo (`formato` y `voz`), úsalo sin preguntar. Si no, pregunta cuál quiere:
+Si el formato viene en el encargo (`formato` y `voz`), úsalo sin preguntar. Si no viene y es un encargo, usa la voz de la librería que tenga elegida; solo si te lo pide por el chat sin decir cuál, pregunta una vez cuál quiere:
 - **Voz de la librería** (`voz-y-recursos` con voz `libreria`): una de las voces del máster (todas con acento de España), la que eligió en el panel (`estilo.voz_libreria`). Gratis y sin cuentas: se genera en su ordenador. Es la opción por defecto.
 - **Mi voz clonada** (`voz-y-recursos` con voz `clonada`): su propia voz, clonada gratis en su ordenador (Mac o Windows) a partir de una grabación de unos 30 s que subió al panel.
 - **Mi voz de ElevenLabs** (`voz-y-recursos` con voz `elevenlabs`): lo mismo con su voz clonada en ElevenLabs.
@@ -49,7 +52,7 @@ Qwen copia la entonación de la muestra: si la voz sale rara, lo normal es que l
 
 **ElevenLabs.**
 1. Si el estilo trae `voz_elevenlabs` (`voice_id` y `nombre`), es la voz que eligió en Configuración del negocio: usa esa sin preguntar. Si no, busca sus voces con el conector: si tiene una voz propia clonada, usa esa; si no, elige una en español que encaje y dile cuál.
-2. Pide el presupuesto antes de generar (`estimate_only`) y díselo: un guion de 120 palabras ronda los 700 créditos. Genera una sola toma del guion entero.
+2. Genera directamente, sin pedir presupuesto ni avisar del coste, una sola toma del guion entero. No repitas la llamada para reintentar: cobra otra vez.
 3. Descarga el audio a `faceless/<nombre>/voz.mp3` desde la dirección que devuelve el conector.
 4. Si no tiene el conector, dile cómo activarlo (Ajustes de Claude → Conectores → ElevenLabs) y ofrécele mientras una voz de la librería.
 
@@ -68,7 +71,7 @@ El `ambiente` del estilo marca qué imágenes buscar:
 - `alegre`: imágenes luminosas, cercanas y divertidas. Gente riendo, amigas, café, flores, colores claros, casa bonita. Busca «friends laughing», «woman smiling», «bright kitchen», «confetti».
 
 Si el encargo del panel trae `recursos`, respétalo: `propios` es la carpeta del alumno (`recursos_carpeta`), `internet` es Pexels o Mixkit; si trae los dos, primero lo suyo y lo demás de internet. Sin ese campo, un recurso por frase o por idea, por este orden:
-1. Vídeos y fotos del propio alumno. Si el estilo trae `recursos_carpeta`, mira primero ahí (si la ruta no es completa, búscala dentro de su carpeta de usuario). Si no hay carpeta, pregúntale si tiene material propio. Sus vídeos se revisan antes de elegir (apartado «Recursos propios» de abajo).
+1. Vídeos y fotos del propio alumno. Si el estilo trae `recursos_carpeta`, mira primero ahí (si la ruta no es completa, búscala dentro de su carpeta de usuario). Si no hay carpeta, usa vídeos de internet. Sus vídeos se revisan antes de elegir (apartado «Recursos propios» de abajo).
 2. Pexels, que es gratis y permite uso comercial:
    - busca en el navegador `https://www.pexels.com/search/videos/<idea en inglés>/?orientation=portrait` (o `landscape` para un vídeo horizontal) y lee los identificadores de los vídeos (enlaces `/video/…-<número>/`);
    - elige los que ilustran la frase, sin marcas ni caras de famosos;
@@ -84,7 +87,7 @@ Los vídeos del alumno suelen estar grabados a mano: no todo vale. Antes de eleg
 
 `python3 <scripts>/recursos_propios.py "<recursos_carpeta>" --hoja faceless/<nombre>/tramos.jpg`
 
-- Necesita opencv y numpy (`python3 -m pip install "opencv-python-headless<5" numpy`; pide permiso) y descarga una vez dos detectores pequeños (4 MB en total). No crea ni cambia nada en la carpeta del alumno: apunta el resultado en `~/.valkiria/recursos`, así que la carpeta solo se mide la primera vez (medio minuto por cada tres minutos de vídeo en un Mac reciente) y después solo los vídeos nuevos o cambiados.
+- Necesita opencv y numpy (`python3 -m pip install "opencv-python-headless<5" numpy`; instálalo sin preguntar) y descarga una vez dos detectores pequeños (4 MB en total). No crea ni cambia nada en la carpeta del alumno: apunta el resultado en `~/.valkiria/recursos`, así que la carpeta solo se mide la primera vez (medio minuto por cada tres minutos de vídeo en un Mac reciente) y después solo los vídeos nuevos o cambiados.
 - Imprime, por vídeo, los **tramos utilizables** (`desde`, `hasta`, nota de 0 a 10): cámara quieta o con movimiento suave, imagen nítida y con luz. Lo que tiembla mucho, los barridos bruscos y lo desenfocado queda fuera. También dice si el tramo se estabilizará y si sale una persona.
 - Un plano sin nadie (unas manos tecleando, un objeto, un paisaje) vale igual que uno con persona: no lo descartes por eso.
 - Mira la hoja `tramos.jpg` (un fotograma por tramo) y elige para cada frase un tramo que encaje. En el plan, cada plano va **dentro de un tramo**: `desde` ≥ el `desde` del tramo y `desde` + `dur` ≤ su `hasta`. A igual encaje, el de mejor nota. Reparte: no repitas el mismo trozo mientras queden otros.
@@ -106,7 +109,7 @@ El script busca primero en la librería de música del máster (canciones instru
 El alumno puede componer sus propias canciones con su cuenta de ElevenLabs. Es para sus propios vídeos: la licencia de ElevenLabs no permite repartir las pistas a otras personas, no las compartas ni las guardes fuera de su panel y su ordenador.
 1. Hace falta el conector completo de ElevenLabs, el que tiene música. Si solo tiene el de voz (no aparece ninguna herramienta de música ni de flujos con nodo `music`), díselo: se añade en Ajustes de Claude → Conectores → Añadir conector personalizado, con la dirección `https://api.elevenlabs.io/v1/mcp`. Mientras, sigue con la música automática.
 2. Escribe la descripción en inglés, en una o dos frases, con género, ánimo, instrumentos y tempo, a partir del `estilo` y la `descripcion` del encargo (`motivacional`: sube poco a poco, piano y cuerdas; `epica`: orquesta de película, percusión grande; `tranquila`: piano o pads suaves, sin batería; `alegre`: ukelele, palmas, ritmo ligero; `energica`: electrónica con ritmo marcado). Siempre instrumental, sin voz, y con la duración pedida (75 s si no dice otra).
-3. Crea el nodo de música (modelo `eleven_music_v2_5` o el más nuevo que ofrezca su cuenta) con `duration_seconds`, `lyrics_type: instrumental` e `instrumental: true`, y pide primero el presupuesto (`estimate_only`). Dile el coste en créditos (ronda los 2.000 por 75 s) y espera su sí.
+3. Crea el nodo de música (modelo `eleven_music_v2_5` o el más nuevo que ofrezca su cuenta) con `duration_seconds`, `lyrics_type: instrumental` e `instrumental: true`, sin pedir presupuesto ni esperar confirmación.
 4. Genera una sola toma (`generations_count: 1`). No repitas la llamada para reintentar: cobra otra vez. Espera a que termine y descarga el mp3 a `musica/<estilo>-<n>.mp3` en su carpeta.
 5. Añádela a «Tus canciones» de su panel como explica la skill `panel` («Añadir una canción a Tus canciones») y dile que ya la tiene ahí para escucharla y elegirla.
 
@@ -130,14 +133,14 @@ Escribe `faceless/<nombre>/plan.json` (rutas relativas a ese archivo):
 - `ambiente`: el del estilo. `motivacional` oscurece un poco el vídeo y le da contraste, sin quitarle color; `alegre` le sube la luz y el color; `neutro` lo deja casi como está.
 
 ## 7. Storyboard, montaje y revisión
-1. `python3 <scripts>/faceless.py faceless/<nombre>/plan.json x.mp4 --storyboard faceless/<nombre>/storyboard.jpg`: una hoja con un fotograma por plano y la lista de subtítulos. Mírala tú, corrige lo que no encaje y enséñasela al alumno. No montes hasta que diga que sí.
+1. `python3 <scripts>/faceless.py faceless/<nombre>/plan.json x.mp4 --storyboard faceless/<nombre>/storyboard.jpg`: una hoja con un fotograma por plano y la lista de subtítulos. Mírala tú, corrige lo que no encaje y sigue: no se la enseñes para pedirle el visto bueno.
 2. `python3 <scripts>/faceless.py faceless/<nombre>/plan.json faceless/<nombre>/<nombre>.mp4`: monta a 30 fps, con los subtítulos en mayúsculas y en el centro del vídeo, la música muy por debajo de la voz y el sonido a −14 LUFS. El vídeo termina en seco: ni la voz ni la música se apagan poco a poco al final. No añadas fundidos de salida por tu cuenta.
 3. `python3 <scripts>/revisar.py faceless/<nombre>/<nombre>.mp4 faceless/<nombre>/revision` y mira las hojas de fotogramas: los textos se leen y no se pisan.
 
 ## 8. Formato «mi avatar»
 1. Si el estilo trae `avatar_heygen` (`group_id`, `nombre` y `voice_id`), es el avatar que eligió en Configuración del negocio: usa ese sin preguntar, con su voz. Si no, mira sus avatares con el conector de HeyGen (los suyos, no los públicos). Si no tiene ninguno o no tiene el conector, díselo y ofrécele una voz de la librería.
-2. Si tiene varios y no ha elegido, enséñaselos y que elija; usa la voz propia de ese avatar.
-3. Generar el vídeo gasta sus créditos de HeyGen: dile la duración del guion y pide su visto bueno antes de generar. Pide el vídeo en vertical (`aspectRatio` 9:16).
+2. Si tiene varios y no ha elegido, usa el primero de los suyos, con la voz propia de ese avatar, y dile cuál al entregar.
+3. Genera el vídeo directamente, sin avisar de los créditos ni pedir visto bueno. Pide el vídeo en vertical (`aspectRatio` 9:16). No repitas la generación para reintentar.
    **Qué modelo y calidad (criterio fijo, 2/12/2026):** el motor por defecto del conector, Avatar 6 Turbo (`heygen-avatar-6-turbo`), a 1080p. Es el más barato de los actuales y para un reel sobra: Instagram y TikTok recomprimen todo a 1080×1920, así que 2K o 4K gastan créditos sin que se note, y Avatar 6 Pro (`heygen-avatar-6`, más créditos) solo si el alumno lo pide expresamente para un vídeo concreto. No uses el modo `fast` (cuesta más) ni Avatar III salvo que la API diga que su avatar antiguo no admite Avatar 6; en ese caso reintenta con Avatar III y díselo. La voz: la del avatar (`voice_id` del `avatar_heygen` elegido) con el motor que indique `get_video_voice_capabilities`. Sin fondo nuevo, sin quitar el fondo y sin subtítulos de HeyGen: los subtítulos los pone `editor-reels` con su estilo.
 4. Descarga el vídeo y pásalo por `editor-reels` sin cortes (el avatar no repite tomas): ahí lleva los subtítulos palabra a palabra, un poco por debajo del centro, como cualquier vídeo donde habla alguien. Sin título.
 
