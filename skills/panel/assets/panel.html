@@ -339,12 +339,12 @@ a.mini:hover { border-color: var(--fg); color: var(--fg) }
       </div>
       <div class="panel stack">
         <div class="eyebrow">Mi avatar de HeyGen</div>
-        <p class="note" style="margin:0" id="x_hgMsg">Sin elegir. Si no eliges ninguno, Claude te preguntará cuál usar.</p>
+        <p class="note" style="margin:0" id="x_hgMsg">Sin elegir. Si no eliges ninguno, Claude usará el primero de los tuyos.</p>
         <div class="row"><button type="button" id="x_hgCargar">Ver mis avatares</button><a class="mini" href="https://app.heygen.com/avatars" target="_blank" rel="noopener">Verlos con vídeo en HeyGen</a><button class="mini" type="button" id="x_hgQuitar" hidden>Quitar</button><span class="note" id="x_hgSt"></span></div>
         <div class="lineas" id="x_hgLista"></div>
       </div>
       <div class="panel stack">
-        <div class="eyebrow">Música</div>
+        <div class="eyebrow">Música de fondo (vídeos editados y sin cara)</div>
         <label class="check"><input type="checkbox" id="e_musica"> No añadas música de fondo</label>
         <div class="opc" id="e_mus"></div>
         <div class="stack" id="e_lib" hidden style="gap:8px">
@@ -1219,7 +1219,7 @@ function pintaEstilo() {
   if ($('#e_msgF').dataset.fijo !== '1') $('#e_msgF').textContent = e.letra_asset ? 'Letra en uso: ' + e.letra_asset.nombre.replace(/\.[^.]+$/, '') + ' (tuya).' : '';
   $('#x_elQuitar').hidden = !e.elevenlabs_voz; $('#x_hgQuitar').hidden = !e.heygen_avatar;
   $('#x_elMsg').textContent = e.elevenlabs_voz ? 'Voz elegida: ' + e.elevenlabs_voz.nombre + '. Se usa en los reels «con mi voz de ElevenLabs».' : 'Sin elegir. Si no eliges ninguna, Claude usará tu voz clonada en ElevenLabs si la tiene, y si no, una voz en español que encaje.';
-  $('#x_hgMsg').textContent = e.heygen_avatar ? 'Avatar elegido: ' + e.heygen_avatar.nombre + '. Se usa en los reels «con mi avatar de HeyGen».' : 'Sin elegir. Si no eliges ninguno, Claude te preguntará cuál usar.';
+  $('#x_hgMsg').textContent = e.heygen_avatar ? 'Avatar elegido: ' + e.heygen_avatar.nombre + '. Se usa en los reels «con mi avatar de HeyGen».' : 'Sin elegir. Si no eliges ninguno, Claude usará el primero de los tuyos.';
   // Si la lista no está cargada, se enseña al menos la fila de lo elegido, con su bolita verde
   const filaElegida = (cont, x, etiqueta) => { if (x && !cont.children.length) cont.replaceChildren(el('div', { 'data-k': x.id }, el('b', { text: x.nombre }), el('span', { text: etiqueta }))); else if (!x && cont.children.length === 1 && cont.firstElementChild.children.length === 2) cont.replaceChildren(); };
   filaElegida($('#x_elLista'), e.elevenlabs_voz, 'Voz elegida'); filaElegida($('#x_hgLista'), e.heygen_avatar, 'Avatar elegido');
