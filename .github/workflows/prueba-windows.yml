@@ -1,0 +1,27 @@
+name: Prueba en Windows
+on:
+  workflow_dispatch:
+    inputs:
+      clonada:
+        description: "Probar también la voz clonada (descarga el modelo, tarda)"
+        type: boolean
+        default: false
+jobs:
+  scripts:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      HF_HUB_DISABLE_SYMLINKS_WARNING: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ffmpeg
+        run: choco install ffmpeg-full -y --no-progress
+      - name: Paquetes de Python
+        run: python -m pip install faster-whisper "opencv-python-headless<5" numpy
+      - name: Prueba de los scripts
+        shell: pwsh
+        run: |
+          if ("${{ inputs.clonada }}" -eq "true") { python .github/prueba_windows.py --clonada } else { python .github/prueba_windows.py }

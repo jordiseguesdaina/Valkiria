@@ -1,0 +1,69 @@
+{
+ "version": 1,
+ "carpeta_drive": "1Vqp7y__AX8z_k44WRKeBcibuitfSC5Be",
+ "voces": [
+  {
+   "id": "hombre-neutra",
+   "nombre": "Hombre · Neutra",
+   "genero": "hombre",
+   "drive_id": "1OqduEVIn4HNxgZfZt827wN6aSmSsdPqT",
+   "texto": "Hola, ¿qué tal? Hoy quiero contarte algo que me habría gustado saber hace muchos años. Cuando empecé mi negocio pensaba que lo difícil era tener una buena idea. Me equivocaba. Lo difícil de verdad es levantarte cada mañana y seguir, aunque nadie te aplauda. ¿Sabes cuál fue mi primer error? Querer hacerlo todo perfecto. Grababa un vídeo, lo borraba y lo volvía a grabar hasta quince veces y al final no publicaba nada. Un día un amigo me dijo."
+  },
+  {
+   "id": "hombre-grave",
+   "nombre": "Hombre · Grave",
+   "genero": "hombre",
+   "drive_id": "1yrkDBGHeVAe0hRYAWCRsl9zzsZk8D0kh",
+   "texto": "Hola, ¿qué tal? Hoy quiero contarte algo que me habría gustado saber hace muchos años. Cuando empecé mi negocio pensaba que lo difícil era tener una buena idea. Me equivocaba. Lo difícil de verdad es levantarte cada mañana y seguir, aunque nadie te aplauda. ¿Sabes cuál fue mi primer error? Querer hacerlo todo perfecto. Grababa un vídeo, lo borraba y lo volví a grabar hasta 15 veces y al final no publicaba."
+  },
+  {
+   "id": "hombre-suave",
+   "nombre": "Hombre · Suave",
+   "genero": "hombre",
+   "drive_id": "1Z2dT24aEuNZDBcjhqkHJ6vbGiHQtKkGn",
+   "texto": "Hola, ¿qué tal? Hoy quiero contarte algo que me habría gustado saber hace muchos años. Cuando empecé mi negocio pensaba que lo difícil era tener una buena idea. Me equivocaba. Lo difícil de verdad es levantarte cada mañana y seguir, aunque nadie te aplauda. ¿Sabes cuál fue mi primer error? Querer hacerlo todo perfecto. Grababa un vídeo, lo borraba y lo volvía a grabar hasta 15 veces y al final no publicaba nada. Un día un amigo me dijo..."
+  },
+  {
+   "id": "hombre-educativo",
+   "nombre": "Hombre · Educativo",
+   "genero": "hombre",
+   "drive_id": "1k_wUIPiNjO1cuO55KFdhhtkPVQzmvyGv",
+   "texto": "Hola, ¿qué tal? Hoy quiero contarte algo que me habría gustado saber hace muchos años. Cuando empecé mi negocio pensaba que lo difícil era tener una buena idea. Me equivocaba. Lo difícil de verdad es levantarte cada mañana y seguir, aunque nadie te aplauda. ¿Sabes cuál fue mi primer error? Querer hacerlo todo perfecto. Grababa un vídeo, lo borraba y lo volví a grabar hasta 15 veces."
+  },
+  {
+   "id": "hombre-sabio",
+   "nombre": "Hombre · Sabio",
+   "genero": "hombre",
+   "drive_id": "1TsZcI7m9TnHm7k0ycowpItNOVI3mhkZ1",
+   "texto": "Hola, ¿qué tal? Hoy quiero contarte algo que me habría gustado saber hace muchos años. Cuando empecé mi negocio pensaba que lo difícil era tener una buena idea. Me equivocaba. Lo difícil de verdad es levantarte cada mañana y seguir, aunque nadie te aplauda. ¿Sabes cuál fue mi primer error? Querer hacerlo todo perfecto. Grababa un vídeo, lo borraba y lo volví a grabar hasta 15 veces y al final no publicaba."
+  },
+  {
+   "id": "mujer-neutra",
+   "nombre": "Mujer · Neutra",
+   "genero": "mujer",
+   "drive_id": "1NReBOOlWPFwt1QgnPQ_kOFPZ0aOrB0Ja",
+   "texto": "Hola, ¿qué tal? Hoy quiero contarte algo que me habría gustado saber hace muchos años. Cuando empecé mi negocio pensaba que lo difícil era tener una buena idea. Me equivocaba. Lo difícil de verdad es levantarte cada mañana y seguir, aunque nadie te aplauda. ¿Sabes cuál fue mi primer error? Querer hacerlo todo perfecto. Grababa un vídeo, lo borraba y lo volvía a grabar hasta 15 veces y al final no publicaba nada. Un día un amigo me dijo, Jorge..."
+  },
+  {
+   "id": "mujer-suave",
+   "nombre": "Mujer · Suave",
+   "genero": "mujer",
+   "drive_id": "1qoWzZQlM8yUFxPxQe5Ag8gL7uBiNeWFr",
+   "texto": "Hola, ¿qué tal? Hoy quiero contarte algo que me habría gustado saber hace muchos años. Cuando empecé mi negocio pensaba que lo difícil era tener una buena idea. Me equivocaba. Lo difícil de verdad es levantarte cada mañana y seguir, aunque nadie te aplauda. ¿Sabes cuál fue mi primer error? Querer hacerlo todo perfecto. Grababa un vídeo, lo borraba y lo volví a grabar hasta 15 veces y al final no publicaba nada."
+  },
+  {
+   "id": "mujer-alegre",
+   "nombre": "Mujer · Alegre",
+   "genero": "mujer",
+   "drive_id": "1Y5Lgfrt2wDU-8YLck2niK3Pu_C5usV4l",
+   "texto": "Hola, ¿qué tal? Hoy quiero contarte algo que me habría gustado saber hace muchos años. Cuando empecé mi negocio pensaba que lo difícil era tener una buena idea. Me equivocaba. Lo difícil de verdad es levantarte cada mañana y seguir, aunque nadie te aplauda. ¿Sabes cuál fue mi primer error? Querer hacerlo todo perfecto. Grababa un vídeo, lo borraba y lo volvía a grabar. Hasta quince veces. Y al final no publicaba nada. Un día un amigo me dijo."
+  },
+  {
+   "id": "mujer-educativa",
+   "nombre": "Mujer · Educativa",
+   "genero": "mujer",
+   "drive_id": "10tlLxb-oyS9ulEsEzaPoPpEJoKBxwpR7",
+   "texto": "Hola, ¿qué tal? Hoy quiero contarte algo que me habría gustado saber hace muchos años. Cuando empecé mi negocio, pensaba que lo difícil era tener una buena idea. Me equivocaba. Lo difícil de verdad es levantarte cada mañana y seguir, aunque nadie te aplauda. ¿Sabes cuál fue mi primer error? Querer hacerlo todo perfecto. Grababa un vídeo, lo borraba y lo volví a grabar. Hasta 15 veces y al final no publicaba nada. Un día un amigo me dijo, Jorge, deja de pulir."
+  }
+ ]
+}

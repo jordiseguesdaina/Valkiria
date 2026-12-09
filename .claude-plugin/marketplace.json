@@ -1,0 +1,14 @@
+{
+  "name": "valkiria",
+  "description": "Valkiria, la tutora de IA del Máster 1 Million de Jordi Segués.",
+  "owner": {
+    "name": "Jordi Segués"
+  },
+  "plugins": [
+    {
+      "name": "valkiria",
+      "source": "./",
+      "description": "Valkiria, la tutora de IA del Máster 1 Million: dudas, ideas, guiones, revisión de perfil, competencia, edición de vídeo y reels sin cara."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+prueba-panel/
+
+# Solo en el Mac de Jordi: simulador del panel y notas internas
+pruebas/
+TRASPASO.md
+musica-piloto/

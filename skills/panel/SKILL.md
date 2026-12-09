@@ -1,0 +1,65 @@
+---
+name: panel
+description: Publica el Panel Valkiria en la cuenta de Claude del alumno: una página con menú para revisar el perfil, chatear con Valkiria para resolver dudas, sacar ideas y guiones, investigar a la competencia, elegir su estilo de vídeo, subir un vídeo para editarlo y llevar el tablero de guiones. Úsala cuando el alumno pida el panel, el menú, una interfaz, o la primera vez que use las skills del Máster 1 Million.
+---
+# Panel Valkiria
+
+El panel es un artefacto que se publica en la cuenta del propio alumno, para que use su Claude, sus conectores y su navegador. «La carpeta de esta skill» es la carpeta donde está este SKILL.md.
+
+1. Si el alumno ya tiene un panel publicado (búscalo entre sus artefactos por el título «Panel Valkiria»), dale ese enlace. Publica uno nuevo solo si no existe; si existe y esta skill trae una versión más reciente, actualiza el mismo artefacto para que conserve sus datos.
+2. Regenera los datos: `python3 <carpeta de esta skill>/scripts/datos.py`.
+3. Publica `assets/panel.html` como artefacto, con estos archivos adjuntos: `assets/data.json` en la ruta `data.json`, los mp3 de `assets/voces-master/` en `voces-master/<nombre>.mp3` (las muestras cortas de las voces de la librería), los de `assets/musica/` en `musica/<nombre>.mp3` (son las muestras que el alumno escucha al elegir voz y música), y, si existen, la librería de música: `assets/musica/catalogo.json` en `musica/catalogo.json` y los cortes de `assets/musica/lib/` en `musica/lib/<id>.mp3` (con ellos el panel enseña las canciones por estilo; sin ellos enseña solo los cinco estilos de siempre) y la letra `assets/fonts/UniSansHeavyItalic.otf` en `fonts/UniSansHeavyItalic.otf` (la letra por defecto, que la página carga de ahí), icono `video` y estas capacidades:
+
+   ```json
+   {
+     "db": {}, "user": {}, "room": {}, "assets": {}, "sample": {"images": true},
+     "mcp": {"servers": [
+       {"server": "host:claude_browser", "tools": ["navigate", "get_page_text", "computer"]},
+       {"server": "ElevenLabs", "tools": ["creative_list_voices"]},
+       {"server": "HeyGen", "tools": ["list_avatar_groups"]}
+     ]}
+   }
+   ```
+4. Si existe `alumno.md`, vuelca sus datos al panel: escribe el documento `ficha` de la colección `panel` de la base de datos del artefacto con los campos `nombre`, `nicho` (a qué se dedica, qué vende y a quién, todo junto), `pais`, `ig` y `cuentas` (una cuenta por línea).
+5. Dale el enlace y explícale en tres frases:
+   - para revisar su perfil tiene que abrir el panel en la app de escritorio de Claude, que es donde el panel puede usar el navegador;
+   - los botones de investigar la competencia, editar y faceless te mandan el encargo a ti, al chat que tenga abierto junto al panel, y los resultados aparecen en el panel;
+   - la primera vez, el panel le pedirá permiso para usar Claude y cada conexión;
+   - no tiene que copiar ni pegar nada: elige con botones y tú haces el trabajo en el chat.
+
+## Actualizar el panel (encargo `actualizar-panel`, o cuando el alumno lo pida)
+El panel manda este encargo una vez al día al abrirse junto a un chat, con su `version`. Hazlo en silencio y contesta en una frase:
+1. Actualiza el plugin: `claude plugin marketplace update valkiria` y después `claude plugin update valkiria@valkiria`. Si no hay red o falla, dilo y para. Hasta la versión 2.0.9 el plugin se llamaba `master-1-million`: si el alumno aún tiene ese (lo dice `claude plugin list`), quítalo con `claude plugin uninstall master-1-million@valkiria` e instala `valkiria@valkiria`; su panel y sus datos no cambian.
+2. Busca la versión más nueva descargada: la carpeta con el número más alto dentro de `~/.claude/plugins/cache/valkiria/valkiria/` (en Windows, `%USERPROFILE%\\.claude\\plugins\\cache\\...`). Lee `const VERSION = '…'` en su `skills/panel/assets/panel.html`.
+3. Si esa versión es mayor que la `version` del encargo (compara número a número: 0.2.10 es mayor que 0.2.9) (o que la del panel publicado, comprobando el mismo texto en su HTML), publica ese `panel.html` sobre el mismo artefacto siguiendo el paso 3 de arriba (con `data.json` regenerado desde esa carpeta, los mp3 y las capacidades). Los datos del alumno no se pierden: viven en la base de datos del artefacto y en sus archivos, no en la página. Dile «Panel actualizado a la versión X» y que recargue la pestaña.
+4. Si no es mayor, dile «Tu panel está al día (vX)». No publiques nada.
+Las demás skills del plugin se actualizan solas con el paso 1, pero el chat abierto sigue con las antiguas hasta que el alumno lo reinicie: díselo solo si ha cambiado la versión.
+
+## Versiones del panel
+La versión 2 (inicio con «Tu siguiente paso», primeros pasos en tres pantallas, estado de los encargos, competencia en tarjetas) sustituye a la 1. La versión 1 está guardada en la etiqueta `panel-v1` del repositorio: para volver a ella, publica sobre el mismo panel el `panel.html` de esa etiqueta. Los datos del alumno sirven para las dos.
+
+## Entregar un vídeo terminado al panel
+Cuando `editor-reels` o `reels-faceless` terminan un vídeo y el alumno tiene panel, déjalo apuntado ahí para que lo encuentre (en «Mis vídeos» de Editar vídeo y, si viene de un guion, en su tarjeta del tablero):
+1. Haz una copia ligera para el panel (el archivo completo se queda en su ordenador; el panel admite como mucho 15 MB por archivo): `ffmpeg -y -i <vídeo> -vf "scale=-2:720" -c:v libx264 -crf 30 -preset veryfast -c:a aac -b:a 96k -movflags +faststart <carpeta>/panel-720.mp4`. Si pesa más de 14 MB, repite con `-crf 34`; si aún así no cabe, sube solo la portada. Portada: `ffmpeg -y -ss 1 -i <vídeo> -frames:v 1 -vf "scale=-2:720" -q:v 4 <carpeta>/portada.jpg`.
+2. Súbelos al almacén de archivos del panel con la herramienta Artifact (publicar con `url` del panel, `file_path` y `asset: true`; los dos a la vez con `file_paths`). Apunta el `id` de cada uno.
+3. Escribe el documento `videos/<id nuevo>` de la base de datos del panel (herramienta ArtifactData, acción `set`) con: `titulo` (nombre del archivo sin extensión), `tipo` (`editado` o `faceless`), `formato` (`vertical` u `horizontal`), `ruta` (ruta completa del MP4 final en su ordenador), `duracion` (segundos), `creado` (fecha ISO), `guion_id` (si venía de un guion del tablero; si no, omítelo), `asset_video` y `asset_poster` (los ids del paso 2).
+4. Si venía de un guion, pon su `estado` en `grabado`.
+Encargo `abrir-video` (botón «Pedir a Claude que lo abra»): abre la carpeta del archivo con el vídeo seleccionado (`open -R <ruta>` en Mac, `explorer /select,<ruta>` en Windows). Si ya no existe, díselo y ofrécele volver a montarlo.
+
+## Añadir una canción a «Tus canciones»
+Para dejar en el panel una canción que has creado o que el alumno te pasa por el chat:
+1. `python3 <carpeta de esta skill>/scripts/al_panel.py <canción.mp3> <carpeta temporal>/cancion.json` (el almacén del panel no admite audio tal cual; máximo 14 MB).
+2. Sube ese JSON como archivo del panel (herramienta Artifact: publicar con la `url` del panel, `file_path` y `asset: true`). Apunta el `id` que devuelve.
+3. Lee el documento `panel/estilo` y actualízalo (ArtifactData, `update`, con su `version`): añade `{"id": <id>, "nombre": "<nombre>.mp3"}` a la lista `musicas` (créala si no existe, conservando lo que haya) y pon ese mismo objeto en `musica_asset` con `musica_auto: true` para que quede elegida.
+
+## Leer lo que hace en el panel
+Los guiones que guarda están en la colección `guiones` (campos `texto`, `etiqueta`, `origen`, `estado`: `pendiente`, `por-grabar`, `faceless`, `grabado` o `publicado`) la investigación de competencia en los documentos `cuentas`, `virales` e `informe` de la colección `panel`, que escribe la skill `investigar-competencia`, y la última revisión de su perfil en el documento `perfil` (`usuario`, `fecha`, `texto`), que escribe el panel o la skill `revisar-perfil`. Cuando el alumno pida en el chat editar o crear un faceless «del tablero», léelos de ahí en vez de pedírselos.
+
+## Estilo de vídeo y archivos que sube al panel
+- El estilo está en el documento `estilo` de la colección `panel`: `subtitulos`, `corporativo`, `letra`, `letra_asset`, `voz_libreria` (el identificador de la voz de la librería que eligió), `voz_velocidad` (0,92, 1, 1,1 o 1,25; por defecto 1), `ambiente`, `recursos_carpeta`, `musica_auto`, `musica_estilo`, `musica_pista` (el identificador de la canción de la librería que eligió, o nada si quiere «cualquiera de ese estilo»), `musica_asset`, `voz_asset` (la grabación de su voz para clonarla), `elevenlabs_voz` y `heygen_avatar` (la voz y el avatar que eligió entre los de sus cuentas), y las listas `letras`, `musicas` y `voces` con todos los archivos propios que ha subido (`letra_asset`, `musica_asset` y `voz_asset` son los que están en uso). Viaja en cada encargo, en el campo `estilo`.
+- Los archivos que sube (su letra, su música, su grabación de voz, un vídeo para editar) son archivos del artefacto. Descárgalos leyendo el artefacto por su identificador de archivo (uno o varios a la vez): se guardan en tu carpeta temporal. La letra llega tal cual (.ttf u .otf). Un vídeo en modo `directo` llega como mp4. La música, la grabación de voz y los vídeos en modo `trozos-json-base64` llegan como archivos JSON: reconstruye el original con `python3 <skill editor-reels>/scripts/del_panel.py <carpeta de salida> <descarga1> <descarga2> …`.
+- El panel admite vídeos de hasta 600 MB y borra el anterior al subir uno nuevo. Si la subida falla, el alumno te pasa el vídeo arrastrándolo al chat.
+
+
+## El chat con Valkiria
+El apartado «Chat con Valkiria» del panel es una conversación con la tutora sin salir del panel: responde con la voz de Valkiria (breve, cercana, sin halagos, sin prometer resultados, casi siempre terminando con una pregunta), con el índice de clases, los enlaces, las preguntas frecuentes y el soporte del máster. Solo conversa: para hacer algo (editar, investigar, revisar el perfil) manda al alumno al apartado del panel que lo hace. La conversación se guarda en el documento `chat` de la colección `panel` (campo `mensajes`, los últimos 60) y la voz está en `VOZ_CHAT` de `assets/panel.html`.

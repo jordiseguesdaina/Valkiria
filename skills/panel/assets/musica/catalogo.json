@@ -1,0 +1,535 @@
+{
+ "version": 1,
+ "carpeta_drive": "1ockH57E94f9ruMLbOQUbdFsP06QKifH5",
+ "categorias": [
+  {
+   "id": "motivacional",
+   "nombre": "Motivacional",
+   "descripcion": "Arranca arriba y empuja"
+  },
+  {
+   "id": "epica",
+   "nombre": "Épica",
+   "descripcion": "De película, con fuerza"
+  },
+  {
+   "id": "tranquila",
+   "nombre": "Tranquila",
+   "descripcion": "Suave, de fondo"
+  },
+  {
+   "id": "alegre",
+   "nombre": "Alegre",
+   "descripcion": "Ligera y positiva"
+  },
+  {
+   "id": "energica",
+   "nombre": "Enérgica",
+   "descripcion": "Con mucho ritmo"
+  },
+  {
+   "id": "emotiva",
+   "nombre": "Emotiva",
+   "descripcion": "Para tocar la fibra"
+  },
+  {
+   "id": "corporativa",
+   "nombre": "Corporativa",
+   "descripcion": "Limpia y profesional"
+  },
+  {
+   "id": "lofi",
+   "nombre": "Lo-fi",
+   "descripcion": "Relajada, para explicar"
+  },
+  {
+   "id": "misterio",
+   "nombre": "Misterio",
+   "descripcion": "Intriga y tensión"
+  },
+  {
+   "id": "cinematografica",
+   "nombre": "Cinematográfica",
+   "descripcion": "Banda sonora"
+  },
+  {
+   "id": "jazz",
+   "nombre": "Jazz",
+   "descripcion": "Elegante y con clase"
+  }
+ ],
+ "pistas": [
+  {
+   "id": "motivacional-cinematica",
+   "categoria": "motivacional",
+   "nombre": "Cinemática",
+   "descripcion": "Percusión, cuerdas y piano",
+   "segundos": 180,
+   "drive_id": "1Uy2RXs6wMVZyiwrf45ewTbry9G4DtxE-"
+  },
+  {
+   "id": "motivacional-poprock",
+   "categoria": "motivacional",
+   "nombre": "Pop-rock",
+   "descripcion": "Guitarras y batería",
+   "segundos": 180,
+   "drive_id": "1vhq7Ie9b-Q9-1PcPI3w9ApaskyNXDMR5"
+  },
+  {
+   "id": "motivacional-electronica",
+   "categoria": "motivacional",
+   "nombre": "Electrónica",
+   "descripcion": "Sintetizadores brillantes",
+   "segundos": 180,
+   "drive_id": "1Wo1FspuWiXYG-hd5uUhC9aSzJlDCc5K5"
+  },
+  {
+   "id": "motivacional-hiphop-orquestal",
+   "categoria": "motivacional",
+   "nombre": "Hip-hop orquestal",
+   "descripcion": "Batería dura y metales",
+   "segundos": 180,
+   "drive_id": "1fZZjEul2tXohcQiayvf4GbJqaPQJUZaV"
+  },
+  {
+   "id": "motivacional-folk-himno",
+   "categoria": "motivacional",
+   "nombre": "Himno folk",
+   "descripcion": "Palmas, guitarras y mandolina",
+   "segundos": 180,
+   "drive_id": "1eOkT0z9xj4VwsYdvYIqhPYTRSbq6dZlY"
+  },
+  {
+   "id": "motivacional-piano-potente",
+   "categoria": "motivacional",
+   "nombre": "Piano potente",
+   "descripcion": "Piano con batería grande",
+   "segundos": 180,
+   "drive_id": "15SuBzkrUiL1bTEIcGV_f4u8Iq2AMq_Gl"
+  },
+  {
+   "id": "epica-orquestal",
+   "categoria": "epica",
+   "nombre": "Orquestal",
+   "descripcion": "Tambores, metales y cuerdas",
+   "segundos": 180,
+   "drive_id": "1OQ1aJ9_ri5PXLlgliPR5cOmshnwFupgW"
+  },
+  {
+   "id": "epica-hibrida",
+   "categoria": "epica",
+   "nombre": "Híbrida oscura",
+   "descripcion": "Orquesta con sintetizadores",
+   "segundos": 180,
+   "drive_id": "1OEKfiK5lDedSbOzJWSIxvFepl-grTRZf"
+  },
+  {
+   "id": "epica-rock-orquestal",
+   "categoria": "epica",
+   "nombre": "Rock orquestal",
+   "descripcion": "Guitarras eléctricas y orquesta",
+   "segundos": 180,
+   "drive_id": "1bouwAx_HvHxCIJ1mWq59uOEshBquLQI4"
+  },
+  {
+   "id": "epica-aventura",
+   "categoria": "epica",
+   "nombre": "Aventura",
+   "descripcion": "Orquesta heroica y rápida",
+   "segundos": 180,
+   "drive_id": "1qFyantiWfY3vnkpm-H1ymfoRcc04P82A"
+  },
+  {
+   "id": "epica-electronica",
+   "categoria": "epica",
+   "nombre": "Electrónica",
+   "descripcion": "Sintetizadores enormes",
+   "segundos": 180,
+   "drive_id": "1bykZgL_kMqyn0WvF3Somr1SLAcAtndPa"
+  },
+  {
+   "id": "epica-tambores",
+   "categoria": "epica",
+   "nombre": "Tambores de batalla",
+   "descripcion": "Percusión y metales graves",
+   "segundos": 180,
+   "drive_id": "1Ujo6JOMLi3uisobHSvUrC2-CrnV4dtXL"
+  },
+  {
+   "id": "tranquila-ambient",
+   "categoria": "tranquila",
+   "nombre": "Ambiental",
+   "descripcion": "Piano suave y colchones",
+   "segundos": 180,
+   "drive_id": "1xgwA2SrPGIoUMQQn19nqx4aIPjjIn9m7"
+  },
+  {
+   "id": "tranquila-guitarra",
+   "categoria": "tranquila",
+   "nombre": "Guitarra",
+   "descripcion": "Guitarra española punteada",
+   "segundos": 180,
+   "drive_id": "1iQTiHxfj8lyOZOE55BBysfOGT66sTvrr"
+  },
+  {
+   "id": "tranquila-piano",
+   "categoria": "tranquila",
+   "nombre": "Piano",
+   "descripcion": "Piano solo y lento",
+   "segundos": 180,
+   "drive_id": "1IjenFHMjwc7_4dpt9fUBBcyP7SfCXWiP"
+  },
+  {
+   "id": "tranquila-chill-electronica",
+   "categoria": "tranquila",
+   "nombre": "Chill electrónica",
+   "descripcion": "Ritmo lento y sintetizadores",
+   "segundos": 180,
+   "drive_id": "1boTrpdxCtcYXZWGdql_xQkxIoXH6urwl"
+  },
+  {
+   "id": "tranquila-meditacion",
+   "categoria": "tranquila",
+   "nombre": "Meditación",
+   "descripcion": "Cuerdas, arpa y flauta",
+   "segundos": 180,
+   "drive_id": "1MN2jlje-hhCM31IRYMwD01J0GMDGyorg"
+  },
+  {
+   "id": "alegre-acustica",
+   "categoria": "alegre",
+   "nombre": "Acústica",
+   "descripcion": "Ukelele, palmas y campanitas",
+   "segundos": 180,
+   "drive_id": "1mi5zWY7ZfbIqEzmaucQ8YqsGTjiRf4dy"
+  },
+  {
+   "id": "alegre-funk",
+   "categoria": "alegre",
+   "nombre": "Funk-pop",
+   "descripcion": "Guitarra rítmica y metales",
+   "segundos": 180,
+   "drive_id": "1mikZ-5qa9rlpev1XiR78uave5V4hf_3x"
+  },
+  {
+   "id": "alegre-indie-pop",
+   "categoria": "alegre",
+   "nombre": "Indie pop",
+   "descripcion": "Marimba, piano y palmas",
+   "segundos": 180,
+   "drive_id": "15DZAOyPImot427EhfD-kDbopBqJ55zJL"
+  },
+  {
+   "id": "alegre-tropical",
+   "categoria": "alegre",
+   "nombre": "Tropical",
+   "descripcion": "Aire latino de verano",
+   "segundos": 180,
+   "drive_id": "1zaSS4nebuPOZOyRu8IHYRnXOudMUSxkJ"
+  },
+  {
+   "id": "alegre-synthpop-80s",
+   "categoria": "alegre",
+   "nombre": "Synth-pop de los 80",
+   "descripcion": "Sintetizadores retro",
+   "segundos": 180,
+   "drive_id": "1I3gUwzT2dsb1c6iZUx8dBsqXq51MOb83"
+  },
+  {
+   "id": "alegre-country-folk",
+   "categoria": "alegre",
+   "nombre": "Country folk",
+   "descripcion": "Banjo y violín",
+   "segundos": 180,
+   "drive_id": "1iRl2MOEhKghd0paJrj_gZfUcaDz7cjZU"
+  },
+  {
+   "id": "energica-electronica",
+   "categoria": "energica",
+   "nombre": "House",
+   "descripcion": "Electrónica de festival",
+   "segundos": 180,
+   "drive_id": "1yqJl3ZZiR1pLKUeCNDbtK3dyiH2JWsOk"
+  },
+  {
+   "id": "energica-trap",
+   "categoria": "energica",
+   "nombre": "Trap",
+   "descripcion": "Graves fuertes, de gimnasio",
+   "segundos": 180,
+   "drive_id": "13O6DfijvSnEXUdhyVD1q4eYHQeYXe30o"
+  },
+  {
+   "id": "energica-rock",
+   "categoria": "energica",
+   "nombre": "Rock duro",
+   "descripcion": "Guitarras distorsionadas",
+   "segundos": 160,
+   "drive_id": "1xjaakB94ztpsLnvnS9dNGWNRaLEjWWA8"
+  },
+  {
+   "id": "energica-drum-and-bass",
+   "categoria": "energica",
+   "nombre": "Drum and bass",
+   "descripcion": "Ritmo muy rápido",
+   "segundos": 180,
+   "drive_id": "1P5CBv9F89lxHmbQJVXXW4cerbQ4Y89xV"
+  },
+  {
+   "id": "energica-phonk",
+   "categoria": "energica",
+   "nombre": "Phonk",
+   "descripcion": "Oscura, de carreras",
+   "segundos": 180,
+   "drive_id": "1zsxjwzCKHkWSBQ6bN0SGCFgQMh-zvicS"
+  },
+  {
+   "id": "energica-dance-pop",
+   "categoria": "energica",
+   "nombre": "Dance pop",
+   "descripcion": "Piano house y palmas",
+   "segundos": 180,
+   "drive_id": "1LFp04lwj0NMOlub_CjO2hccNhNZ109Tm"
+  },
+  {
+   "id": "emotiva-piano-chelo",
+   "categoria": "emotiva",
+   "nombre": "Piano y chelo",
+   "descripcion": "Tierna, va creciendo",
+   "segundos": 180,
+   "drive_id": "1VzLUri9Q8LVpRrtD7K8eWQcN-erzJiNc"
+  },
+  {
+   "id": "emotiva-guitarra-cuerdas",
+   "categoria": "emotiva",
+   "nombre": "Guitarra y cuerdas",
+   "descripcion": "Nostálgica",
+   "segundos": 180,
+   "drive_id": "14w7S3rHZqkLX2cK4y2RJkg9ToHgf70yF"
+  },
+  {
+   "id": "emotiva-piano-triste",
+   "categoria": "emotiva",
+   "nombre": "Piano triste",
+   "descripcion": "Piano solo, melancólico",
+   "segundos": 180,
+   "drive_id": "1ULG-SWmN7N5eunK0xZQJaWodgXqGuhyM"
+  },
+  {
+   "id": "emotiva-esperanza",
+   "categoria": "emotiva",
+   "nombre": "Esperanza",
+   "descripcion": "Guitarras con eco que crecen",
+   "segundos": 180,
+   "drive_id": "1yaIBUuC0B_5JC0XiEMIIh9BtZA8Ot-G0"
+  },
+  {
+   "id": "emotiva-ternura",
+   "categoria": "emotiva",
+   "nombre": "Ternura",
+   "descripcion": "Caja de música y cuerdas",
+   "segundos": 180,
+   "drive_id": "1P8TfPRmfu5AUGEy7o1XckTyUTst6Eg5c"
+  },
+  {
+   "id": "corporativa-clasica",
+   "categoria": "corporativa",
+   "nombre": "Clásica",
+   "descripcion": "Guitarra apagada y piano",
+   "segundos": 180,
+   "drive_id": "1P6nQWKX6Xy1rYHohmsPXbQ81paCcoRrt"
+  },
+  {
+   "id": "corporativa-tecnologia",
+   "categoria": "corporativa",
+   "nombre": "Tecnología",
+   "descripcion": "Electrónica limpia",
+   "segundos": 180,
+   "drive_id": "1zMKGv1gQgkB_YbQkilzfPpDaTlYjtAzz"
+  },
+  {
+   "id": "corporativa-acustica",
+   "categoria": "corporativa",
+   "nombre": "Acústica",
+   "descripcion": "Guitarra, palmas y piano",
+   "segundos": 180,
+   "drive_id": "1WUYSZi4XerHGCrRjypzT591JJkZqjsRT"
+  },
+  {
+   "id": "corporativa-elegante",
+   "categoria": "corporativa",
+   "nombre": "Elegante",
+   "descripcion": "Piano y cuerdas",
+   "segundos": 180,
+   "drive_id": "13InwySSWM0cF80O24wzAXXombzKz2teU"
+  },
+  {
+   "id": "corporativa-startup",
+   "categoria": "corporativa",
+   "nombre": "Startup",
+   "descripcion": "House suave y moderno",
+   "segundos": 180,
+   "drive_id": "1dBixWEg_V9oMNeiPp2J7dkPFNjBMTqnT"
+  },
+  {
+   "id": "lofi-clasico",
+   "categoria": "lofi",
+   "nombre": "Clásico",
+   "descripcion": "Piano eléctrico y vinilo",
+   "segundos": 180,
+   "drive_id": "1wbFOlyUxmtaoxOhcC95uXEU2imIUJcGM"
+  },
+  {
+   "id": "lofi-guitarra-jazz",
+   "categoria": "lofi",
+   "nombre": "Guitarra jazz",
+   "descripcion": "Guitarra limpia y relajada",
+   "segundos": 180,
+   "drive_id": "12zzFp3Z4YdHW6GgMC0YCCrwaB1ANYodl"
+  },
+  {
+   "id": "lofi-piano-lluvia",
+   "categoria": "lofi",
+   "nombre": "Piano y lluvia",
+   "descripcion": "Nocturna, de estudio",
+   "segundos": 180,
+   "drive_id": "1No4zoZpyVHD5Wplm88VE6zbC5A5MBVJj"
+  },
+  {
+   "id": "lofi-chillhop-saxo",
+   "categoria": "lofi",
+   "nombre": "Chillhop con saxo",
+   "descripcion": "Más animada",
+   "segundos": 180,
+   "drive_id": "10kDEx2j0yoH_b0EMVTlIxmWs-a91nsnU"
+  },
+  {
+   "id": "lofi-synth-sonador",
+   "categoria": "lofi",
+   "nombre": "Soñadora",
+   "descripcion": "Sintetizadores flotantes",
+   "segundos": 180,
+   "drive_id": "1YzNCa5zXcbCM68OpMLLyXm4Xu42Hw2SL"
+  },
+  {
+   "id": "misterio-suspense",
+   "categoria": "misterio",
+   "nombre": "Suspense",
+   "descripcion": "Pulsos graves y piano",
+   "segundos": 180,
+   "drive_id": "1leYQQw4v9MA8SKldB8copd7SY0kHPCmq"
+  },
+  {
+   "id": "misterio-sigiloso",
+   "categoria": "misterio",
+   "nombre": "Sigilosa",
+   "descripcion": "Cuerdas punteadas, con humor",
+   "segundos": 180,
+   "drive_id": "1JF1C-jmjXYyRxK3Ku9X5zXIjowQtjnGF"
+  },
+  {
+   "id": "misterio-oscuro",
+   "categoria": "misterio",
+   "nombre": "Oscura",
+   "descripcion": "Ambiente inquietante",
+   "segundos": 180,
+   "drive_id": "1g5qdbXdZzl3DCkxgg5sJB0hM9Xruol5M"
+  },
+  {
+   "id": "misterio-true-crime",
+   "categoria": "misterio",
+   "nombre": "Documental de crímenes",
+   "descripcion": "Piano escueto y tensión",
+   "segundos": 180,
+   "drive_id": "1aVPigamzoS07jrKVMv4jPUOoGmWqRTz1"
+  },
+  {
+   "id": "misterio-espias",
+   "categoria": "misterio",
+   "nombre": "Espías",
+   "descripcion": "Bajo, bongos y guitarra retro",
+   "segundos": 180,
+   "drive_id": "1T8l-KEdKHymdAVemTHauDsWHI2I4Y7sW"
+  },
+  {
+   "id": "cinematografica-orquesta",
+   "categoria": "cinematografica",
+   "nombre": "Orquesta",
+   "descripcion": "Tema amplio e inspirador",
+   "segundos": 180,
+   "drive_id": "1-9idk6bNLp3BhWQBVeu_B_VwYB8sjKOI"
+  },
+  {
+   "id": "cinematografica-drama-piano",
+   "categoria": "cinematografica",
+   "nombre": "Drama con piano",
+   "descripcion": "Piano que crece con cuerdas",
+   "segundos": 180,
+   "drive_id": "16hCO1N-w-VY_LXO_H3K15U76OK-LaU_C"
+  },
+  {
+   "id": "cinematografica-magia",
+   "categoria": "cinematografica",
+   "nombre": "Magia",
+   "descripcion": "Celesta, arpa y maderas",
+   "segundos": 180,
+   "drive_id": "1DzgxUadrlNVH-E4S181flmspO3d9Xh7G"
+  },
+  {
+   "id": "cinematografica-documental",
+   "categoria": "cinematografica",
+   "nombre": "Documental",
+   "descripcion": "Cuerdas que fluyen",
+   "segundos": 180,
+   "drive_id": "1K0RO-myjb26Dd60kOEJFRsuywRezx2B9"
+  },
+  {
+   "id": "cinematografica-espacial",
+   "categoria": "cinematografica",
+   "nombre": "Espacial",
+   "descripcion": "Órgano y sintetizadores",
+   "segundos": 180,
+   "drive_id": "1Gd8jssGHhUBi6VGCDXA1hNhPa7RjqcFE"
+  },
+  {
+   "id": "jazz-suave",
+   "categoria": "jazz",
+   "nombre": "Suave",
+   "descripcion": "Saxo y trompeta, de noche",
+   "segundos": 180,
+   "drive_id": "1owxfhWXmKnHU4iF8wqkatBIGl19bY0_-"
+  },
+  {
+   "id": "jazz-bossa-nova",
+   "categoria": "jazz",
+   "nombre": "Bossa nova",
+   "descripcion": "Guitarra, flauta y saxo",
+   "segundos": 180,
+   "drive_id": "1owwVLF5ByFFO6azu3X-qdgVORZUZiJon"
+  },
+  {
+   "id": "jazz-swing-big-band",
+   "categoria": "jazz",
+   "nombre": "Swing de big band",
+   "descripcion": "Metales con mucha marcha",
+   "segundos": 180,
+   "drive_id": "1L2sBMeMePqsHgrQbR-wpK4TiiXchStxH"
+  },
+  {
+   "id": "jazz-trio-piano",
+   "categoria": "jazz",
+   "nombre": "Trío de piano",
+   "descripcion": "Piano, contrabajo y escobillas",
+   "segundos": 180,
+   "drive_id": "1T6xXGsN87zAx6IkDKAcR-0dhOx7PkH9J"
+  },
+  {
+   "id": "jazz-funk-soul",
+   "categoria": "jazz",
+   "nombre": "Soul-jazz funk",
+   "descripcion": "Órgano, guitarra y metales",
+   "segundos": 180,
+   "drive_id": "1hWfq0fpSKJKzmhzduSk_6IO_ux9zb9oR"
+  }
+ ]
+}
