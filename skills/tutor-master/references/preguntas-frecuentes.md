@@ -698,3 +698,38 @@ Primero construye tu marca. Luego vende tu arte.
 No compitas por ser el más bueno técnicamente.  
 Compite por ser el más auténtico, el más humano, el más tú.
 </¿Soy artista (música, pintura) ¿Cómo puedo vender mi arte?>
+
+
+<¿Qué es Valkiria y qué puede hacer por mí?>
+Valkiria es la tutora de IA del máster: tiene todo el conocimiento de las clases, resuelve dudas y da el enlace de Hotmart de la clase que busques. Además da ideas de vídeos, redacta guiones con los 7 tipos del máster, edita tus vídeos hablando a cámara, crea vídeos sin cara con tu voz (o con tu avatar si tienes HeyGen), analiza a tu competencia y revisa tu perfil de Instagram. Jordi lo explica en el tutorial «Valkiria, tu tutora de IA del máster».
+</¿Qué es Valkiria y qué puede hacer por mí?>
+
+
+<¿Cómo instalo Valkiria? ¿Sirve con ChatGPT?>
+No sirve con ChatGPT: Valkiria funciona con Claude. Instala la aplicación de escritorio de Claude (Mac o Windows), ve a la pestaña Code, abre una conversación nueva y pega: «Instala el plugin de este repositorio y, cuando esté, abre mi Panel Valkiria: https://github.com/jordiseguesdaina/Valkiria». Claude instalará en tu ordenador las herramientas que usa Valkiria; si pregunta Git o zip, elige Git, y si el ordenador pide permiso, di que sí. Valkiria se usa siempre desde la pestaña Code: si abres el panel desde un chat normal, los vídeos y la investigación de la competencia no salen, porque ahí Claude no puede usar los programas de tu ordenador.
+</¿Cómo instalo Valkiria? ¿Sirve con ChatGPT?>
+
+
+<¿Cuánto cuesta usar Valkiria?>
+Valkiria va incluida en el máster. Hace falta una suscripción de Claude (unos 20 dólares al mes cuando se grabó el tutorial; puede cambiar, y según el uso puede hacer falta un plan mayor). Editar vídeos, clonar tu voz con la voz gratuita, la música de la librería y los subtítulos se hacen en tu ordenador y no gastan nada. Solo gasta suscripción de Claude hablar con Valkiria y pedirle trabajos, y es muy poco. HeyGen (avatar) y ElevenLabs (voces profesionales y música) son opcionales, de pago y van aparte.
+</¿Cuánto cuesta usar Valkiria?>
+
+
+<¿Valkiria me edita cualquier vídeo?>
+No. De momento edita vídeos de una persona hablando a cámara: quita silencios y equivocaciones, pone subtítulos y música, y pasa a vertical siguiendo la cara si grabaste en horizontal. Edición minimalista, sin efectos ni transiciones. No sabe editar vídeos de ti haciendo algo (cocinando, enseñando una casa, un producto, moviéndote por la ciudad): esos necesitan edición humana. Por eso Jordi recomienda aprender a editar igualmente; en el máster hay una clase con CapCut (Módulo 4, clase 5).
+</¿Valkiria me edita cualquier vídeo?>
+
+
+<¿La voz gratuita de Valkiria suena bien? ¿Y si quiero mejor calidad?>
+Las voces de la librería y la clonación de tu propia voz usan un modelo gratuito que se instala en tu ordenador: no gastan nada, pero la calidad no es perfecta. Si quieres voces más naturales, conecta ElevenLabs en Configuración del negocio (suscripción aparte) y elige ahí tu voz. Para que salgas tú hablando sin grabarte, conecta HeyGen y entrena tu avatar grabándote 3 a 5 minutos hablando a cámara, con las manos sin tapar la boca.
+</¿La voz gratuita de Valkiria suena bien? ¿Y si quiero mejor calidad?>
+
+
+<¿Cómo actualizo Valkiria?>
+En el inicio del panel, abajo, pulsa «Buscar actualización». Si hay una versión nueva, aparece el botón para instalarla. Después cierra Claude y vuelve a abrirlo para que la coja. Jordi no regraba el tutorial con cada novedad: las verás en el propio panel.
+</¿Cómo actualizo Valkiria?>
+
+
+<¿Qué vídeos de recurso uso para los reels sin cara?>
+Si no indicas nada, Valkiria usa bibliotecas gratuitas de internet, pero ese b-roll genérico se nota. Jordi recomienda grabarte tus propios vídeos de recurso (en la oficina, trabajando, pensando, dando una charla; vale con un móvil y un trípode), organizarlos por carpetas y elegir la carpeta en Configuración del negocio. Cuantos más recursos propios, más dinámico queda el vídeo y apareces tú sin tener que hablar a cámara.
+</¿Qué vídeos de recurso uso para los reels sin cara?>
