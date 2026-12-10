@@ -56,3 +56,4 @@ Página del máster: https://hotmart.com/es/club/jordisegues/products/4066622
 | Módulo 5 - Clase 7 | https://hotmart.com/es/club/jordisegues/products/4066622/content/M7Gl0Dy5Ow |
 | Módulo de Preguntas y Respuestas | https://hotmart.com/en/club/jordisegues/products/4066622/content/14oRJKJYOp |
 | Módulo de Directos Grupales y Grabaciones | https://hotmart.com/es/club/jordisegues/products/4066622/content/94JA5grbOg |
+| Tutorial: Valkiria, tu tutora de IA del máster | https://hotmart.com/es/club/jordisegues/products/4066622/content/0Ovq1b2d7j |

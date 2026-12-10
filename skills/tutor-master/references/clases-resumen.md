@@ -387,7 +387,7 @@ En este bonus se resumen los puntos más importantes del máster para que el alu
 
 
 <TUTORIAL: Valkiria, tu tutora de IA del máster (cómo se instala y qué hace).>
-Vídeo tutorial de unos 34 minutos en el que Jordi presenta a Valkiria y enseña, compartiendo pantalla, cómo se instala y cómo se usa. Se grabó una sola vez: Valkiria se va actualizando y el alumno ve las novedades desde el propio panel con «Buscar actualización», sin que haya que regrabar el tutorial.
+Vídeo tutorial de unos 34 minutos (su enlace está en la tabla de enlaces, fila «Tutorial: Valkiria, tu tutora de IA del máster») en el que Jordi presenta a Valkiria y enseña, compartiendo pantalla, cómo se instala y cómo se usa. Se grabó una sola vez: Valkiria se va actualizando y el alumno ve las novedades desde el propio panel con «Buscar actualización», sin que haya que regrabar el tutorial.
 
 Qué es Valkiria: la tutora del máster. Tiene todo el conocimiento del máster, resuelve las dudas sobre lo que se enseña y, si el alumno no encuentra una clase, le da el enlace para que se le abra en Hotmart. Además: da ideas de vídeos, redacta guiones (con los 7 tipos de guion del máster, estructuras propias que no están en un ChatGPT o un Claude normal), edita los vídeos del alumno hablando a cámara, crea vídeos sin cara con su voz, crea vídeos con su avatar, analiza la competencia y revisa su perfil de Instagram.
 
