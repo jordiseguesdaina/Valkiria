@@ -30,6 +30,8 @@ Si usas Claude Code en la terminal:
 /plugin install valkiria@valkiria
 ```
 
+**Úsalo siempre desde la pestaña Code de la app de Claude.** Editar vídeos, crear reels e investigar a la competencia se hace con programas de tu ordenador, y Claude solo puede usarlos desde Code. En un chat normal o en Cowork, el panel se abre pero esos trabajos no salen.
+
 ## Cómo se usa
 
 Escribe «Hola, Valkiria» o pide directamente lo que necesites: «revisa mi perfil», «dame 10 guiones», «edita este vídeo».

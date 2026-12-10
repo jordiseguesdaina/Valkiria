@@ -515,7 +515,7 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.4.2';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const VERSION = '2.4.3';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
 const S = { equipos: null, version: null, opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
@@ -652,7 +652,9 @@ const falloEnvio = e => { console.warn('Envío al chat', e); return sinClic(e) ?
 async function pedir(btn, st, datos) {
   if (!S.room) { st.textContent = 'Abre este panel en la app de escritorio de Claude, junto a un chat, para que Claude pueda encargarse.'; return false; }
   const eid = nuevoId(), data = { origen: 'panel-valkiria', encargo_id: eid, dispositivo: DISP, panel_version: VERSION, ...datos, ficha: S.ficha, estilo: estiloEncargo() };
-  if ('musica' in datos) data.estilo.musica_auto = !!datos.musica;   // la casilla «Añadir música de fondo» de ese vídeo manda
+  if ('musica' in datos) data.estilo.musica_auto = !!datos.musica;
+  // Estos trabajos se hacen con programas del ordenador del alumno. En un chat normal o en Cowork Claude no puede ejecutarlos: que lo diga en vez de hacerlo a medias
+  if (['editar-reel', 'reel-faceless', 'investigar-competencia', 'actualizar-panel', 'buscar-actualizacion'].includes(datos.accion)) data.peticion = (data.peticion || '') + ' IMPORTANTE: este trabajo necesita ejecutar programas en mi ordenador. Si en esta conversación no puedes ejecutar comandos en mi ordenador (pasa en un chat normal y en Cowork), no lo hagas a medias ni lo sustituyas por otra cosa: marca este encargo como error con la nota «Esta conversación no puede usar los programas de tu ordenador. Abre el panel desde la pestaña Code de la app de Claude y vuelve a pedirlo» y dímelo en una frase.';   // la casilla «Añadir música de fondo» de ese vídeo manda
   const p = envia(data, 'send');   // lo primero, antes de cualquier espera
   const apunta = () => { if (S.db && datos.accion !== 'abrir-video') S.db.doc('encargos/' + eid).set({ titulo: String(datos.label || '').replace(/^Panel Valkiria:\s*/, ''), accion: datos.accion || '', estado: 'enviado', nota: '', creado: new Date().toISOString(), guion_id: datos.guion_id || null }).catch(() => {}); };
   btn.disabled = true; st.textContent = 'Enviando a Claude…';
