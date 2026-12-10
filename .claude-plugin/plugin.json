@@ -1,7 +1,7 @@
 {
   "name": "valkiria",
   "description": "Valkiria, la tutora de IA del Máster 1 Million de Jordi Segués: resuelve dudas del máster, revisa tu perfil de Instagram, busca ideas y ganchos, redacta guiones, investiga a tu competencia, edita tus reels y crea reels faceless.",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "author": {
     "name": "Jordi Segués"
   }

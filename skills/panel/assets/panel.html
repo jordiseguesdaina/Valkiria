@@ -136,6 +136,7 @@ td textarea { min-height: 54px; font-size: 13px; min-width: 200px }
 .act b { font-weight: 600 } .act .nota { flex: 1 1 100%; color: var(--muted); font-size: 13px }
 .gira { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); flex: none; display: inline-block }
 @media (prefers-reduced-motion: no-preference) { .gira { animation: gira .9s linear infinite } } @keyframes gira { to { transform: rotate(360deg) } }
+#navAct[hidden] { display: none }
 #navAct { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); padding: 10px; }
 details.avz { margin-top: 18px } details.avz > summary { cursor: pointer; font: 800 15px/1.2 var(--display); text-transform: uppercase; letter-spacing: .03em; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface) }
 details.avz[open] > summary { margin-bottom: 14px }
@@ -234,6 +235,7 @@ a.mini:hover { border-color: var(--fg); color: var(--fg) }
       <div class="eyebrow">Máster 1 Million</div>
       <h1 id="hola">Tu tutora para crear, grabar y publicar</h1>
       <div class="sig" id="sig"></div>
+      <div class="aviso" id="repWrap" hidden><b>A este panel le faltan archivos</b> <span id="repTxt"></span> <button class="go mini" type="button" id="repBtn">Reparar el panel</button> <span class="note" id="repSt"></span></div>
       <div id="actWrap" hidden><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin-top:0">Lo que está haciendo Claude</h2><button class="mini" type="button" id="actBorrar">Borrar historial</button></div><div class="act" id="act"></div></div>
       <h2 style="margin-top:8px">Herramientas</h2>
       <div class="grid">
@@ -513,7 +515,7 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.4.1';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const VERSION = '2.4.2';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
 const S = { equipos: null, version: null, opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
@@ -1015,6 +1017,17 @@ function dosClics(btn, texto, hacer) {                    // la primera pulsaci�
     delete btn.dataset.ok; btn.textContent = texto; btn.disabled = true; try { await hacer(); } finally { btn.disabled = false; }
   });
 }
+// Al publicar el panel hay que subir también sus archivos (muestras de voz y de música, datos, letra). Si alguno falta,
+// las voces no suenan o el chat se queda sin las clases: el panel lo detecta y ofrece repararlo.
+let faltaVisto = false;
+async function faltanArchivos() {
+  if (faltaVisto) return; faltaVisto = true;
+  const prueba = async r => { try { const x = await fetch(r, { method: 'GET', headers: { Range: 'bytes=0-0' } }); return x.ok || x.status === 206; } catch { return false; } };
+  const que = [['las muestras de voz', 'voces-master/' + VOCES_M[0][0] + '.mp3'], ['la música', 'musica/catalogo.json'], ['los datos del máster', 'data.json']];
+  const faltan = []; for (const [nombre, ruta] of que) if (!(await prueba(ruta))) faltan.push(nombre);
+  if (!faltan.length) { faltaVisto = false; return; }
+  $('#repTxt').textContent = '(' + faltan.join(', ') + '). Por eso no suenan las voces o la música.'; $('#repWrap').hidden = false;
+}
 const cerrados = new Set();
 function pintaActividad() {
   const ahora = Date.now(), dia = 24 * 3600 * 1000, lista = S.encargos.filter(x => x.titulo !== 'lo grabo yo' && ahora - Date.parse(x.creado || 0) < dia).slice(0, 6);
@@ -1153,7 +1166,7 @@ function suena(ruta, btn, vel) {
   if (sonando) { sonando.a.pause(); sonando.b.textContent = '▶ Escuchar'; const mismo = sonando.b === btn; sonando = null; if (mismo) return; }
   const a = new Audio(ruta); a.preservesPitch = true; a.playbackRate = vel || 1; sonando = { a, b: btn }; btn.textContent = '■ Parar';
   a.addEventListener('ended', () => { if (sonando && sonando.a === a) { btn.textContent = '▶ Escuchar'; sonando = null; } });
-  a.play().catch(() => { btn.textContent = 'No se puede reproducir aquí'; sonando = null; });
+  a.play().catch(() => { btn.textContent = 'No se puede reproducir aquí'; sonando = null; if (typeof ruta === 'string' && !/^(blob:|data:|\/_blob\/)/.test(ruta)) faltanArchivos(); });
 }
 const SALIDA_DEF = 'Escritorio/Valkiria';
 const salida = e => String((e || estilo()).salida_carpeta || '').trim() || SALIDA_DEF;
@@ -1520,6 +1533,10 @@ function pintaVersion() {
     : 'Tienes la última versión' + (hora ? ' (comprobado el ' + hora + ')' : '') + '.';
 }
 const PASOS_VERSION = `Para saber la versión: 1) ejecuta «claude plugin marketplace update valkiria»; 2) lee el campo version del archivo .claude-plugin/plugin.json de la carpeta del catálogo (la que da «claude plugin marketplace list --json» en installLocation; normalmente ~/.claude/plugins/marketplaces/valkiria). No la busques en internet ni en raw.githubusercontent.com: ahí tarda minutos en actualizarse. Comprueba que el catálogo se ha refrescado de verdad: «git ls-remote https://github.com/jordiseguesdaina/Valkiria HEAD» tiene que dar el mismo identificador que «git -C <esa carpeta> rev-parse HEAD»; si no coinciden, ejecuta «git -C <esa carpeta> pull» y vuelve a leer el archivo. Si algún comando falla o no puedes comprobarlo (sin red, sin permiso), NO digas que tengo la última versión: di que no has podido comprobarlo y por qué; 3) mira la versión del plugin instalada en ESTE ordenador con «claude plugin list» (valkiria@valkiria). Apunta el resultado en mi panel: en el documento «version» de la colección «panel», disponible y comprobado (fecha y hora ISO); y en el documento «equipos» de la colección «panel», con update, el campo «${DISP}» con {plugin: <versión instalada en este ordenador>, comprobado: <fecha ISO>}. Marca este encargo como listo al acabar.`;
+$('#repBtn').addEventListener('click', async () => {
+  const ok = await pedir($('#repBtn'), $('#repSt'), { label: 'Panel Valkiria: reparar el panel', accion: 'actualizar-panel', skill: 'panel', version: VERSION, reparar: true, confirmado: true, peticion: `A mi Panel Valkiria le faltan archivos (no suenan las voces o la música). Vuelve a publicarlo sobre este mismo panel, en la misma versión o más nueva, con TODOS sus archivos: ejecuta «python <carpeta de la skill panel>/scripts/preparar_publicacion.py <una carpeta dentro de tu carpeta de trabajo o temporal>» y publica el panel.html que deja ahí con root = esa carpeta y files = la lista de su archivos.json (rutas con «/»). Después comprueba en la lista de archivos del artefacto que están todos. No me preguntes nada y conserva mis datos.` });
+  if (ok) $('#repSt').textContent = 'Reparando… Cuando Claude termine, recarga el panel.';
+});
 $('#verBtn').addEventListener('click', async () => {
   const st = $('#verSt'), b = $('#verBtn'); st.dataset.fijo = '1';
   if (!S.room) { st.textContent = 'Abre el panel en la app de escritorio de Claude, junto a un chat, para buscar actualizaciones.'; return; }
@@ -1541,7 +1558,8 @@ fetch('musica/catalogo.json').then(r => r.ok ? r.json() : null).then(c => {
   const sel = $('#m_estilo'), v = sel.value; sel.replaceChildren(...MUSICAS.map(([k, nombre]) => el('option', { value: k, text: nombre }))); if (MUSICAS.some(m => m[0] === v)) sel.value = v;
   pintaEstilo();
 }).catch(() => {});
-fetch('data.json').then(r => r.json()).then(a => { for (const d of a) S.data[d.id] = d.texto; }).catch(() => {});
+fetch('data.json').then(r => r.json()).then(a => { for (const d of a) S.data[d.id] = d.texto; }).catch(() => { faltanArchivos(); });
+setTimeout(faltanArchivos, 2500);
 const C = window.claude;
 if (C && C.use) {
   C.use('sample').then(s => { S.sample = s; pintaEstado(); });

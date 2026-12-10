@@ -57,6 +57,7 @@ if os.path.exists(os.path.join(T, "musica.mp3")): paso("música de fondo en un v
 paso("audio al panel (al_panel.py)", py + [os.path.join(P, "al_panel.py"), "voz.mp3", "canción.json"], "canción.json")
 paso("audio del panel (del_panel.py)", py + [os.path.join(F, "del_panel.py"), "vuelta", "canción.json"], "vuelta/voz.mp3")
 paso("datos del panel (datos.py)", py + [os.path.join(P, "datos.py")])
+paso("panel con todos sus archivos (preparar_publicacion.py)", py + [os.path.join(RAIZ, "skills", "panel", "scripts", "preparar_publicacion.py"), "publicar ñ"], "publicar ñ/voces-master/hombre-neutra.mp3")
 # Investigar competencia
 os.makedirs(os.path.join(T, "audio"), exist_ok=True)
 paso("audio a WAV", ff + ["-i", "voz.mp3", "-ac", "1", "-ar", "16000", "audio/reel1.wav"], "audio/reel1.wav")
