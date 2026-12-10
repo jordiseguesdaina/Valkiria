@@ -30,7 +30,7 @@ Si usas Claude Code en la terminal:
 /plugin install valkiria@valkiria
 ```
 
-**Úsalo siempre desde la pestaña Code de la app de Claude.** Editar vídeos, crear reels e investigar a la competencia se hace con programas de tu ordenador, y Claude solo puede usarlos desde Code. En un chat normal o en Cowork, el panel se abre pero esos trabajos no salen.
+**Úsalo siempre desde la pestaña Code de la app de Claude, y abre el panel desde ahí**: en una conversación de Code escribe «ábreme el panel». Si lo abres desde «Artefactos», el panel no tiene ninguna conversación de Code al lado y no puede encargarle los vídeos a Claude. Editar vídeos, crear reels e investigar a la competencia se hace con programas de tu ordenador, y Claude solo puede usarlos desde Code. En un chat normal o en Cowork, el panel se abre pero esos trabajos no salen.
 
 ## Cómo se usa
 

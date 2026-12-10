@@ -21,7 +21,7 @@ El panel es un artefacto que se publica en la cuenta del propio alumno, para que
    }
    ```
 4. Si existe `alumno.md`, vuelca sus datos al panel: escribe el documento `ficha` de la colección `panel` de la base de datos del artefacto con los campos `nombre`, `nicho` (a qué se dedica, qué vende y a quién, todo junto), `pais`, `ig` y `cuentas` (una cuenta por línea).
-5. Dale el enlace y explícale en tres frases:
+5. **Abre el panel tú mismo con la herramienta Artifact (acción `open`) en esta conversación**, y haz lo mismo siempre que el alumno diga «ábreme el panel»: así el panel queda al lado de esta conversación de Code y sus botones te mandan los encargos a ti. Si el alumno lo abre desde «Artefactos», los botones no tienen a quién enviar (o acaban en un chat normal, que no puede usar los programas de su ordenador): dile que lo abra pidiéndotelo aquí. Explícale en tres frases:
    - para revisar su perfil tiene que abrir el panel en la app de escritorio de Claude, que es donde el panel puede usar el navegador;
    - los botones de investigar la competencia, editar y faceless te mandan el encargo a ti, al chat que tenga abierto junto al panel, y los resultados aparecen en el panel;
    - la primera vez, el panel le pedirá permiso para usar Claude y cada conexión;

@@ -515,7 +515,7 @@ const el = (tag, props = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) n.append(k);
   return n;
 };
-const VERSION = '2.4.3';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
+const VERSION = '2.4.4';   // misma que .claude-plugin/plugin.json; al cambiar el panel, sube las dos
 const S = { equipos: null, version: null, opc: {}, encargos: [], perfil: {}, lib: null, sample: null, mcp: null, con: null, db: null, room: null, data: {}, ficha: {}, estilo: {}, assets: null, video: null, videos: [], guiones: [], virales: [], cuentas: [], informe: {}, avisos: {}, chat: [] };
 const ls = { get(k, d) { try { const v = localStorage.getItem('val_' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('val_' + k, JSON.stringify(v)); } catch {} } };
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('es-ES').format(Math.round(n));
@@ -637,6 +637,11 @@ function pintaGuiones(lista, live, texto, origen) {
 // Si antes hubo que esperar (subir un vídeo, guardar un guion), se deja listo y se pide un segundo clic.
 const sinClic = e => /synchronous|click|key press|activation|gesture/i.test((e && (e.message || e.code)) || '');
 function envia(data, deliver) { try { return Promise.resolve(S.room.sendToClaudeSession(data, { deliver })); } catch (e) { return Promise.reject(e); } }
+// Los trabajos que usan programas del ordenador solo los puede hacer una conversación de la pestaña Code. Si el panel no tiene
+// una al lado (se ha abierto desde «Artefactos», por ejemplo), la app solo ofrece dejar el encargo en un chat nuevo normal,
+// donde Claude no puede ejecutar nada: en ese caso no se manda y se explica cómo abrirlo bien.
+const EN_ORDENADOR = ['editar-reel', 'reel-faceless', 'investigar-competencia', 'actualizar-panel', 'buscar-actualizacion', 'abrir-video'];
+const SIN_CODE = 'Este panel no está abierto junto a una conversación de Code, y este trabajo necesita los programas de tu ordenador. Haz esto: 1) arriba a la izquierda, pulsa el icono </> (Code); 2) abre ahí una conversación y escribe «ábreme el panel»; 3) vuelve a pulsar este botón en el panel que se abra a su lado.';
 function otroClic(btn, st, data, deliver) {
   return new Promise(res => {
     const b = el('button', { class: 'mini go', type: 'button', text: 'Enviar a Claude' });
@@ -644,7 +649,7 @@ function otroClic(btn, st, data, deliver) {
     b.addEventListener('click', async () => {
       const p = envia(data, deliver); b.disabled = true;
       try { await p; st.textContent = deliver === 'stage' ? 'Lo he dejado preparado en el chat: pulsa enviar allí.' : 'Enviado. Claude ya está con ello en el chat.'; res(true); }
-      catch (e) { if (e && e.code === 'claude_unavailable' && deliver === 'send') res(await otroClic(btn, st, data, 'stage')); else { st.textContent = falloEnvio(e); res(false); } }
+      catch (e) { if (e && e.code === 'claude_unavailable' && deliver === 'send') { if (EN_ORDENADOR.includes(data.accion)) { st.textContent = SIN_CODE; res(false); } else res(await otroClic(btn, st, data, 'stage')); } else { st.textContent = falloEnvio(e); res(false); } }
     });
   });
 }
@@ -654,7 +659,7 @@ async function pedir(btn, st, datos) {
   const eid = nuevoId(), data = { origen: 'panel-valkiria', encargo_id: eid, dispositivo: DISP, panel_version: VERSION, ...datos, ficha: S.ficha, estilo: estiloEncargo() };
   if ('musica' in datos) data.estilo.musica_auto = !!datos.musica;
   // Estos trabajos se hacen con programas del ordenador del alumno. En un chat normal o en Cowork Claude no puede ejecutarlos: que lo diga en vez de hacerlo a medias
-  if (['editar-reel', 'reel-faceless', 'investigar-competencia', 'actualizar-panel', 'buscar-actualizacion'].includes(datos.accion)) data.peticion = (data.peticion || '') + ' IMPORTANTE: este trabajo necesita ejecutar programas en mi ordenador. Si en esta conversación no puedes ejecutar comandos en mi ordenador (pasa en un chat normal y en Cowork), no lo hagas a medias ni lo sustituyas por otra cosa: marca este encargo como error con la nota «Esta conversación no puede usar los programas de tu ordenador. Abre el panel desde la pestaña Code de la app de Claude y vuelve a pedirlo» y dímelo en una frase.';   // la casilla «Añadir música de fondo» de ese vídeo manda
+  if (EN_ORDENADOR.includes(datos.accion) && datos.accion !== 'abrir-video') data.peticion = (data.peticion || '') + ' IMPORTANTE: este trabajo necesita ejecutar programas en mi ordenador. Si en esta conversación no puedes ejecutar comandos en mi ordenador (pasa en un chat normal y en Cowork), no lo hagas a medias ni lo sustituyas por otra cosa: marca este encargo como error con la nota «Esta conversación no puede usar los programas de tu ordenador. Abre el panel desde la pestaña Code de la app de Claude y vuelve a pedirlo» y dímelo en una frase.';   // la casilla «Añadir música de fondo» de ese vídeo manda
   const p = envia(data, 'send');   // lo primero, antes de cualquier espera
   const apunta = () => { if (S.db && datos.accion !== 'abrir-video') S.db.doc('encargos/' + eid).set({ titulo: String(datos.label || '').replace(/^Panel Valkiria:\s*/, ''), accion: datos.accion || '', estado: 'enviado', nota: '', creado: new Date().toISOString(), guion_id: datos.guion_id || null }).catch(() => {}); };
   btn.disabled = true; st.textContent = 'Enviando a Claude…';
@@ -662,7 +667,7 @@ async function pedir(btn, st, datos) {
     try { await p; st.textContent = 'Enviado. Claude ya está con ello en el chat.'; apunta(); return true; }
     catch (e) {
       if (sinClic(e)) { const ok = await otroClic(btn, st, data, 'send'); if (ok) apunta(); return ok; }
-      if (e && e.code === 'claude_unavailable') { const ok = await otroClic(btn, st, data, 'stage'); if (ok) apunta(); return ok; }
+      if (e && e.code === 'claude_unavailable') { if (EN_ORDENADOR.includes(datos.accion)) { st.textContent = SIN_CODE; return false; } const ok = await otroClic(btn, st, data, 'stage'); if (ok) apunta(); return ok; }
       const can = await S.room.canSendToClaudeSession().catch(() => '');
       st.textContent = can === 'off' || can === 'unsupported' || can === 'no_session' ? 'No hay ningún chat de Claude al que enviarlo. Abre el panel desde la app de escritorio de Claude.' : falloEnvio(e);
       return false;
